@@ -1,4 +1,4 @@
-index-v4.html
+index-v5.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR" class="light">
@@ -391,14 +391,23 @@ index-v4.html
         </div>
 
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow flex flex-col">
-          <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="mb-2.5 flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-bold">Cronograma Mensal de Obras</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Clique em uma obra para abrir os detalhes.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Clique em uma obra para detalhes ou expanda o mês.</p>
             </div>
             <button id="btnToggleShowAllEnerg" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline whitespace-nowrap">Expandir todos</button>
           </div>
-          <div id="energTimelineList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+          <!-- Navegação rápida de mês -->
+          <div class="mb-3 flex items-center gap-2 flex-wrap">
+            <select id="jumpEnergMes" class="flex-1 min-w-[140px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">Ir para o mês...</option>
+            </select>
+            <button id="btnJumpCurrentMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-xs font-semibold whitespace-nowrap transition">
+              📍 Mês atual
+            </button>
+          </div>
+          <div id="energTimelineList" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 scroll-smooth"></div>
         </div>
       </section>
     </div>
@@ -605,6 +614,7 @@ index-v4.html
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
     let expandAllEnergMonths = false;
+    let expandedEnergMonths = new Set();
     let charts = { macro: null, regional: null, parceiras: null, energMensal: null, energAcumulada: null };
 
     function showToast(msg, type = 'ok') {
@@ -974,6 +984,18 @@ index-v4.html
         });
       }
 
+      // Popula seletor rápido de mês ("Ir para o mês...")
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const jumpSel = document.getElementById('jumpEnergMes');
+      if (jumpSel) {
+        const prevJump = jumpSel.value;
+        jumpSel.innerHTML = `<option value="">Ir para o mês...</option>` + groups.map(g => {
+          const tag = g.key === currentMonthKey ? ' (Atual)' : '';
+          return `<option value="${g.key}">${g.longLabel}${tag} — ${g.items.length} obra(s)</option>`;
+        }).join('');
+        if (prevJump && groups.some(g => g.key === prevJump)) jumpSel.value = prevJump;
+      }
+
       // Lista cronológica de obras por mês
       const listEl = document.getElementById('energTimelineList');
       if (!groups.length) {
@@ -988,7 +1010,9 @@ index-v4.html
           if (!b.dateObj) return -1;
           return a.dateObj - b.dateObj;
         });
-        const shown = expandAllEnergMonths ? sortedItems : sortedItems.slice(0, 4);
+        const isCurrent = g.key === currentMonthKey;
+        const isExpanded = expandAllEnergMonths || expandedEnergMonths.has(g.key);
+        const shown = isExpanded ? sortedItems : sortedItems.slice(0, 4);
         const hiddenCount = sortedItems.length - shown.length;
         const rowsHtml = shown.map(i => {
           const originBadge = i.concluida
@@ -1006,14 +1030,30 @@ index-v4.html
           `;
         }).join('');
 
+        let toggleBtnHtml = '';
+        if (sortedItems.length > 4 && !expandAllEnergMonths) {
+          if (isExpanded) {
+            toggleBtnHtml = `<button type="button" onclick="toggleEnergMonth('${g.key}')" class="mt-1.5 w-full text-left text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline px-2 py-1 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-950/40 transition">− Recolher lista (${sortedItems.length} obras)</button>`;
+          } else {
+            toggleBtnHtml = `<button type="button" onclick="toggleEnergMonth('${g.key}')" class="mt-1.5 w-full text-left text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline px-2 py-1 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-950/40 transition">+ ${hiddenCount} obra(s) neste mês (clique para expandir)</button>`;
+          }
+        }
+
+        const cardBorder = isCurrent
+          ? 'border-sky-400 dark:border-sky-500 ring-1 ring-sky-400/30 bg-sky-50/40 dark:bg-sky-950/20'
+          : 'border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40';
+
         return `
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold tracking-wide text-slate-700 dark:text-slate-200">${g.longLabel}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">${g.items.length} obra(s)</span>
+          <div id="energ-month-${g.key}" class="rounded-xl border ${cardBorder} p-3 transition-all">
+            <div class="flex items-center justify-between mb-1.5 gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-bold tracking-wide text-slate-700 dark:text-slate-200 truncate">${g.longLabel}</span>
+                ${isCurrent ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white uppercase shrink-0">Atual</span>` : ''}
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 shrink-0">${g.items.length} obra(s)</span>
             </div>
             <div class="divide-y divide-slate-200/60 dark:divide-slate-700/50">${rowsHtml}</div>
-            ${hiddenCount > 0 ? `<p class="text-[11px] text-slate-400 mt-1 px-2">+ ${hiddenCount} obra(s) neste mês…</p>` : ''}
+            ${toggleBtnHtml}
           </div>
         `;
       }).join('');
@@ -1021,8 +1061,45 @@ index-v4.html
 
     document.getElementById('filterEnergAno').addEventListener('change', renderEnergizacoesTab);
     document.getElementById('filterEnergStatus').addEventListener('change', renderEnergizacoesTab);
+    window.toggleEnergMonth = function(monthKey) {
+      if (expandedEnergMonths.has(monthKey)) {
+        expandedEnergMonths.delete(monthKey);
+      } else {
+        expandedEnergMonths.add(monthKey);
+      }
+      renderEnergizacoesTab();
+    };
+
+    function scrollToEnergMonth(monthKey) {
+      if (!monthKey) return;
+      const el = document.getElementById(`energ-month-${monthKey}`);
+      const container = document.getElementById('energTimelineList');
+      if (el && container) {
+        container.scrollTo({ top: el.offsetTop - container.offsetTop - 6, behavior: 'smooth' });
+        el.classList.add('ring-2', 'ring-sky-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-sky-500'), 1800);
+      }
+    }
+
+    document.getElementById('jumpEnergMes').addEventListener('change', (e) => {
+      scrollToEnergMonth(e.target.value);
+    });
+
+    document.getElementById('btnJumpCurrentMonth').addEventListener('click', () => {
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const jumpSel = document.getElementById('jumpEnergMes');
+      if (jumpSel && [...jumpSel.options].some(o => o.value === key)) {
+        jumpSel.value = key;
+        scrollToEnergMonth(key);
+      } else {
+        showToast('Não há obras cadastradas no mês atual com os filtros ativos.', 'error');
+      }
+    });
+
     document.getElementById('btnToggleShowAllEnerg').addEventListener('click', (e) => {
       expandAllEnergMonths = !expandAllEnergMonths;
+      if (!expandAllEnergMonths) expandedEnergMonths.clear();
       e.target.textContent = expandAllEnergMonths ? 'Recolher lista' : 'Expandir todos';
       renderEnergizacoesTab();
     });
@@ -1405,4 +1482,4 @@ index-v4.html
   </script>
 </body>
 </html>
-Exibindo index-v4.html…
+Exibindo index-v5.html…
