@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Obras — Riceli Eugenio (RP)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS (xlsx) para leitura das 2 planilhas no navegador -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04); }
+    .dark .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+  <!-- Toast / Notificação flutuante (substitui alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5">
+    <span id="toastIcon">✓</span>
+    <span id="toastMsg">Operação concluída.</span>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          <!-- Ícone SVG Subestação / Energia -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Controle de Obras — Riceli Eugenio (RP)</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Macro Etapas: Execução • Comissionamento • Energização</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenImport" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          + Importar / Atualizar Planilhas (.xlsx)
+        </button>
+
+        <button id="btnExportCSV" title="Exportar dados filtrados para CSV" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
+          </svg>
+          CSV
+        </button>
+
+        <button id="btnThemeToggle" title="Alternar modo claro / escuro" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Banner discreto de fonte de dados + Navegação por Abas -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 w-fit">
+        <button data-tab="visao-geral" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">
+          Visão Geral & PEPs
+        </button>
+        <button data-tab="parceiras" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          Parceiras (Ranking de Atrasos)
+        </button>
+      </div>
+      <div id="dataSourceBadge" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Base demonstrativa fiel ao recorte de 29/12/2026 (90 obras / 374 tarefas)</span>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros Dinâmicos -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Buscar PEP / SE</label>
+          <input id="filterSearch" type="text" placeholder="Ex.: GO-247 ou Rio Verde" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Regional</label>
+          <select id="filterRegional" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Parceira Atual</label>
+          <select id="filterParceira" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">RO</label>
+          <select id="filterRO" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Status Obra</label>
+          <select id="filterStatusObra" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Macro Etapa</label>
+          <select id="filterMacro" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todas (Escopo)</option>
+            <option value="Execução">Execução</option>
+            <option value="Comissionamento">Comissionamento</option>
+            <option value="Energização">Energização</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-2.5 flex justify-end">
+        <button id="btnClearFilters" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">Limpar filtros</button>
+      </div>
+    </section>
+
+    <!-- Faixa de KPIs -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- KPI 1: Obras na Carteira -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Obras na Carteira</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiObrasTotal" class="text-3xl font-extrabold tracking-tight">90</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">total</span>
+        </div>
+        <p id="kpiObrasSub" class="mt-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">47 ativas • 43 energizadas</p>
+      </div>
+
+      <!-- KPI 2: Execução -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Execução</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiExecTotal" class="text-3xl font-extrabold tracking-tight">187</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">tarefas</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="kpiExecBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 55%"></div>
+        </div>
+        <p id="kpiExecSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Mobilização / Serviços Civis • 55% concl.</p>
+      </div>
+
+      <!-- KPI 3: Comissionamento -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Comissionamento</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiComisTotal" class="text-3xl font-extrabold tracking-tight">124</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">tarefas</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="kpiComisBar" class="bg-sky-500 h-2 rounded-full transition-all duration-500" style="width: 47%"></div>
+        </div>
+        <p id="kpiComisSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Eletromecânico • 47% concl.</p>
+      </div>
+
+      <!-- KPI 4: Energização -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Energização</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiEnergTotal" class="text-3xl font-extrabold tracking-tight">63</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">tarefas</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="kpiEnergBar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 22%"></div>
+        </div>
+        <p id="kpiEnergSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">SE / Bay • 22% concl.</p>
+      </div>
+
+      <!-- KPI 5: Atrasadas / Críticas -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900/60 p-4 card-shadow">
+        <p class="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wide">Atrasadas / Críticas</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAtrasadas" class="text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">77</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">em atraso</span>
+        </div>
+        <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300">
+          ● Ação necessária
+        </p>
+      </div>
+    </section>
+
+    <!-- ABA 1: VISÃO GERAL & PEPs -->
+    <div id="tab-visao-geral" class="space-y-5">
+      <!-- Área de Gráficos -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold">Status por Macro Etapa</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Concluído, Adiantado/No Prazo, Não Iniciado e Atrasado</p>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartMacro"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold">Obras por Regional</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição da carteira filtrada</p>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartRegional"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabela Interativa de Acompanhamento de PEPs -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 card-shadow overflow-hidden">
+        <div class="px-4 sm:px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Acompanhamento de PEPs</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Clique em "Detalhes" para ver as tarefas de campo e registrar anotações rápidas.</p>
+          </div>
+          <span id="tableCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
+            0 obras exibidas
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3">PEP</th>
+                <th class="px-4 py-3">Subestação / Descrição</th>
+                <th class="px-4 py-3">Regional</th>
+                <th class="px-4 py-3">Parceira Atual</th>
+                <th class="px-4 py-3">Execução</th>
+                <th class="px-4 py-3">Comissionamento</th>
+                <th class="px-4 py-3">Status Obra</th>
+                <th class="px-4 py-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPeps" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 2: PARCEIRAS (RANKING DE ATRASOS) -->
+    <div id="tab-parceiras" class="hidden space-y-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
+          <h2 class="text-sm sm:text-base font-bold mb-1">Atrasos por Parceira</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Tarefas em atraso no recorte atual</p>
+          <div class="relative h-72">
+            <canvas id="chartParceiras"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 card-shadow overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
+            <h2 class="text-sm sm:text-base font-bold">Ranking de Parceiras</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Consolidado de tarefas atrasadas, concluídas e total de obras sob sua gestão.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <th class="px-4 py-3">Parceira</th>
+                  <th class="px-4 py-3 text-center">Obras</th>
+                  <th class="px-4 py-3 text-center">Concluídas</th>
+                  <th class="px-4 py-3 text-center">Atrasadas</th>
+                  <th class="px-4 py-3 text-right">% Atraso</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyParceiras" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Modal: Importar / Atualizar Planilhas (.xlsx) -->
+  <div id="modalImport" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Importar / Atualizar Planilhas (.xlsx)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Processamento 100% local no navegador via SheetJS.</p>
+        </div>
+        <button id="btnCloseImport" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">1. Portfólio de Obras (aba <code>Base</code> — filtra RP = Riceli Eugenio)</label>
+          <input id="filePortfolio" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-sky-50 file:text-sky-700 dark:file:bg-sky-900/40 dark:file:text-sky-300 file:font-semibold hover:file:bg-sky-100 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">2. BI Cronogramas (cabeçalho na linha 3 — filtra Execução, Comissionamento, Energização)</label>
+          <input id="fileCronograma" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300 file:font-semibold hover:file:bg-emerald-100 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5" />
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+          <p class="font-semibold">Dica para o Supabase:</p>
+          <p>As notas de campo já ficam salvas no <code>localStorage</code>. Quando quiser sincronizar na nuvem, basta substituir as funções marcadas com <code>// [SUPABASE]</code> no código.</p>
+        </div>
+        <div id="importStatus" class="hidden text-xs font-medium text-sky-600 dark:text-sky-400"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button id="btnCancelImport" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">Cancelar</button>
+        <button id="btnProcessImport" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Processar Planilhas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Lateral: Detalhes do PEP & Anotações de Campo -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-[1px]"></div>
+  <aside id="drawerDetail" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+      <div>
+        <span id="drawerPep" class="text-xs font-bold text-sky-600 dark:text-sky-400 tracking-wide">PEP</span>
+        <h3 id="drawerTitulo" class="text-base font-bold leading-snug mt-0.5">Subestação</h3>
+        <p id="drawerMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Regional • Parceira • RO</p>
+      </div>
+      <button id="btnCloseDrawer" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Anotação rápida de campo -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-700">
+        <label class="block text-xs font-bold mb-1.5">Anotação rápida de campo</label>
+        <textarea id="drawerNote" rows="3" placeholder="Ex.: Janela de desligamento solicitada, pendência de comissionamento ou bloqueio civil..." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <div class="mt-2 flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">Salvo localmente (localStorage)</span>
+          <button id="btnSaveNote" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Salvar nota</button>
+        </div>
+      </div>
+
+      <!-- Lista de tarefas do escopo -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2.5">Tarefas no Escopo</h4>
+        <div id="drawerTasks" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // [SUPABASE] Estrutura pronta para futura integração na nuvem:
+    // const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+    // const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON';
+    // Basta trocar as leituras/gravações de localStorage por supabase.from(...)
+    // =========================================================================
+
+    const NOTES_STORAGE_KEY = 'eqt_obras_notas_campo_v1';
+
+    // Dados iniciais de demonstração fiéis aos números apurados no diagnóstico:
+    // 90 obras (47 ativas, 43 energizadas) e 374 tarefas (187 Exec, 124 Comis, 63 Energ)
+    // Status totais: 174 Concluídas, 11 Adiantadas/No Prazo, 112 Não Iniciadas, 77 Atrasadas
+    const REGIONAL_BASE = [
+      { nome: 'Montes Belos', qtd: 20 },
+      { nome: 'Rio Verde', qtd: 15 },
+      { nome: 'Luziânia', qtd: 13 },
+      { nome: 'Metropolitana', qtd: 8 },
+      { nome: 'Uruaçu', qtd: 7 },
+      { nome: 'Iporá', qtd: 6 },
+      { nome: 'Anápolis', qtd: 6 },
+      { nome: 'Formosa', qtd: 6 },
+      { nome: 'Goiânia', qtd: 5 },
+      { nome: 'Morrinhos', qtd: 4 }
+    ];
+
+    const PARCEIRAS_BASE = ['Energy System', 'Trafo-KV', 'TechMinas', 'Porto Engenharia', 'Aliança SE', 'Centro-Oeste Elétrica'];
+    const ROS_BASE = ['Carlos Mendes', 'Fernanda Rocha', 'Paulo Sérgio', 'Juliana Dias'];
+    const SUBESTACOES_BASE = [
+      'SE Rio Verde (Ampl. Potência)', 'SE Goiás (Ampliação)', 'SE Campinas (Novo Bay)',
+      'SE Lajes (Adequações)', 'SE Montes Belos (Reforma)', 'SE Luziânia (Ampl. SE)',
+      'SE Uruaçu (Novo Trafo)', 'SE Anápolis Distrito (Bay)', 'SE Formosa Norte',
+      'SE Morrinhos (Adequação)', 'SE Iporá (Capacitor)', 'SE Aparecida Sul'
+    ];
+
+    function buildInitialDataset() {
+      const obras = [];
+      let idx = 0;
+
+      // Gera exatamente 90 obras respeitando a distribuição por regional
+      REGIONAL_BASE.forEach((reg) => {
+        for (let i = 0; i < reg.qtd; i++) {
+          idx++;
+          const isEnergizada = idx > 47; // 47 ativas, 43 energizadas
+          let statusObra = 'Energizada';
+          if (!isEnergizada) {
+            if (idx <= 21) statusObra = 'Em obras';
+            else if (idx <= 40) statusObra = 'Não iniciada';
+            else if (idx <= 42) statusObra = 'Em mobilização';
+            else if (idx <= 44) statusObra = 'AEO enviada';
+            else if (idx <= 46) statusObra = 'Pendente AEO';
+            else statusObra = 'Concluída';
+          }
+
+          const num = String(2420000 + idx * 137).padStart(7, '0');
+          const sufixo = idx % 3 === 0 ? 'BAY0.A' : (idx % 2 === 0 ? 'CAS0.B' : 'AMP0.B');
+          const pep = `GO-${num}${sufixo}`;
+          const parceira = PARCEIRAS_BASE[idx % PARCEIRAS_BASE.length];
+          const ro = ROS_BASE[idx % ROS_BASE.length];
+          const sub = `${SUBESTACOES_BASE[idx % SUBESTACOES_BASE.length]}`;
+
+          obras.push({
+            pep,
+            descricao: sub,
+            regional: reg.nome,
+            parceira,
+            ro,
+            statusObra,
+            tarefas: []
+          });
+        }
+      });
+
+      // Distribui exatamente 374 tarefas:
+      // Execução: 187 | Comissionamento: 124 | Energização: 63
+      // Totais de status: Concluída: 174, Adiantada: 11, Não iniciada: 112, Atrasada: 77
+      const macroPlan = [
+        { macro: 'Execução', Concluída: 102, Adiantada: 8, 'Não iniciada': 45, Atrasada: 32, names: ['Mobilização de Canteiro', 'Serviços Civis / Fundações', 'Montagem Eletromecânica'] },
+        { macro: 'Comissionamento', Concluída: 58, Adiantada: 0, 'Não iniciada': 42, Atrasada: 24, names: ['Comissionamento Eletromecânico', 'Testes de Proteção e Controle', 'Checklist Pré-Operacional'] },
+        { macro: 'Energização', Concluída: 14, Adiantada: 3, 'Não iniciada': 25, Atrasada: 21, names: ['Aprovação AEO', 'Energização SE / Bay', 'Entrega em Operação'] }
+      ];
+
+      let taskCounter = 0;
+      macroPlan.forEach((plan) => {
+        ['Concluída', 'Adiantada', 'Não iniciada', 'Atrasada'].forEach((status) => {
+          const count = plan[status];
+          for (let c = 0; c < count; c++) {
+            // Prioriza obras ativas para tarefas não concluídas / atrasadas
+            const pool = status === 'Concluída' ? obras : obras.slice(0, 47);
+            const targetObra = pool[(taskCounter * 3 + c) % pool.length];
+            const nome = plan.names[c % plan.names.length];
+            const realizado = status === 'Concluída' ? 100 : (status === 'Não iniciada' ? 0 : (status === 'Adiantada' ? 75 : 35));
+            targetObra.tarefas.push({
+              id: `${targetObra.pep}-T${taskCounter + 1}`,
+              macro: plan.macro,
+              nome,
+              status,
+              planejado: status === 'Não iniciada' ? 0 : 80,
+              realizado,
+              fimMeta: status === 'Atrasada' ? '15/11/2026' : '20/02/2027',
+              comentario: status === 'Atrasada' ? 'Aguardando liberação de equipe/janela em campo.' : ''
+            });
+            taskCounter++;
+          }
+        });
+      });
+
+      return obras;
+    }
+
+    // Estado da aplicação
+    let allObras = buildInitialDataset();
+    let currentFilteredObras = [...allObras];
+    let currentDrawerPep = null;
+    let charts = { macro: null, regional: null, parceiras: null };
+
+    // Utilitário de Toast
+    function showToast(msg, type = 'ok') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = type === 'error' ? '⚠' : '✓';
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Tema Claro / Escuro
+    function initTheme() {
+      const saved = localStorage.getItem('eqt_obras_theme') || 'light';
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+    document.getElementById('btnThemeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('eqt_obras_theme', isDark ? 'dark' : 'light');
+      renderCharts();
+    });
+
+    // Abas
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = 'tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        });
+        btn.className = 'tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+        document.getElementById('tab-visao-geral').classList.toggle('hidden', target !== 'visao-geral');
+        document.getElementById('tab-parceiras').classList.toggle('hidden', target !== 'parceiras');
+        if (target === 'parceiras') renderParceirasTab();
+      });
+    });
+
+    // Preencher selects de filtro
+    function populateFilters() {
+      const fill = (id, values, label) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = `<option value="">${label}</option>`;
+        [...new Set(values)].filter(Boolean).sort().forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          el.appendChild(opt);
+        });
+        if ([...el.options].some(o => o.value === prev)) el.value = prev;
+      };
+      fill('filterRegional', allObras.map(o => o.regional), 'Todas');
+      fill('filterParceira', allObras.map(o => o.parceira), 'Todas');
+      fill('filterRO', allObras.map(o => o.ro), 'Todos');
+      fill('filterStatusObra', allObras.map(o => o.statusObra), 'Todos');
+    }
+
+    function getFilteredTasks(obras, macroFilter) {
+      const list = [];
+      obras.forEach(o => {
+        o.tarefas.forEach(t => {
+          if (!macroFilter || t.macro === macroFilter) list.push({ ...t, parceira: o.parceira, pep: o.pep });
+        });
+      });
+      return list;
+    }
+
+    function calcMacroPct(obra, macro) {
+      const list = obra.tarefas.filter(t => t.macro === macro);
+      if (!list.length) return obra.statusObra === 'Energizada' ? 100 : null;
+      const avg = list.reduce((acc, t) => acc + (Number(t.realizado) || 0), 0) / list.length;
+      return Math.round(avg);
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const regional = document.getElementById('filterRegional').value;
+      const parceira = document.getElementById('filterParceira').value;
+      const ro = document.getElementById('filterRO').value;
+      const statusObra = document.getElementById('filterStatusObra').value;
+      const macro = document.getElementById('filterMacro').value;
+
+      currentFilteredObras = allObras.filter(o => {
+        if (search && !(`${o.pep} ${o.descricao}`.toLowerCase().includes(search))) return false;
+        if (regional && o.regional !== regional) return false;
+        if (parceira && o.parceira !== parceira) return false;
+        if (ro && o.ro !== ro) return false;
+        if (statusObra && o.statusObra !== statusObra) return false;
+        if (macro && !o.tarefas.some(t => t.macro === macro)) return false;
+        return true;
+      });
+
+      const tasks = getFilteredTasks(currentFilteredObras, macro);
+      renderKPIs(currentFilteredObras, tasks);
+      renderTable(currentFilteredObras);
+      renderCharts();
+      renderParceirasTab();
+    }
+
+    function renderKPIs(obras, tasks) {
+      const energizadas = obras.filter(o => o.statusObra.toLowerCase().includes('energiz')).length;
+      const ativas = obras.length - energizadas;
+      document.getElementById('kpiObrasTotal').textContent = obras.length;
+      document.getElementById('kpiObrasSub').textContent = `${ativas} ativas • ${energizadas} energizadas`;
+
+      const updateMacroKpi = (macro, totalId, barId, subId, desc) => {
+        const mt = tasks.filter(t => t.macro === macro);
+        const concl = mt.filter(t => t.status === 'Concluída').length;
+        const pct = mt.length ? Math.round((concl / mt.length) * 100) : 0;
+        document.getElementById(totalId).textContent = mt.length;
+        document.getElementById(barId).style.width = `${pct}%`;
+        document.getElementById(subId).textContent = `${desc} • ${pct}% concl.`;
+      };
+
+      updateMacroKpi('Execução', 'kpiExecTotal', 'kpiExecBar', 'kpiExecSub', 'Mobilização / Civis');
+      updateMacroKpi('Comissionamento', 'kpiComisTotal', 'kpiComisBar', 'kpiComisSub', 'Eletromecânico');
+      updateMacroKpi('Energização', 'kpiEnergTotal', 'kpiEnergBar', 'kpiEnergSub', 'SE / Bay');
+
+      const atrasadas = tasks.filter(t => t.status === 'Atrasada').length;
+      document.getElementById('kpiAtrasadas').textContent = atrasadas;
+    }
+
+    function statusBadge(status) {
+      const s = (status || '').toLowerCase();
+      if (s.includes('energiz') || s.includes('conclu')) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      if (s.includes('obras') || s.includes('mobil')) return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+      if (s.includes('aeo')) return 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+    }
+
+    function progressCell(pct, colorClass) {
+      if (pct === null) return `<span class="text-xs text-slate-400">Sem tarefas</span>`;
+      return `
+        <div class="flex items-center gap-2 min-w-[100px]">
+          <div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div class="${colorClass} h-2 rounded-full" style="width:${pct}%"></div>
+          </div>
+          <span class="text-xs font-semibold w-8 text-right">${pct}%</span>
+        </div>
+      `;
+    }
+
+    function renderTable(obras) {
+      const tbody = document.getElementById('tbodyPeps');
+      document.getElementById('tableCount').textContent = `${obras.length} obra(s) exibida(s)`;
+      if (!obras.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-slate-400">Nenhuma obra encontrada com os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = obras.map(o => {
+        const execPct = calcMacroPct(o, 'Execução');
+        const comisPct = calcMacroPct(o, 'Comissionamento');
+        const hasDelay = o.tarefas.some(t => t.status === 'Atrasada');
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 font-mono text-xs font-bold whitespace-nowrap ${hasDelay ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'}">
+              ${o.pep} ${hasDelay ? '<span title="Possui tarefa atrasada">●</span>' : ''}
+            </td>
+            <td class="px-4 py-3 font-medium text-xs sm:text-sm">${o.descricao}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.regional}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.parceira}</td>
+            <td class="px-4 py-3">${progressCell(execPct, 'bg-emerald-500')}</td>
+            <td class="px-4 py-3">${progressCell(comisPct, 'bg-sky-500')}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${statusBadge(o.statusObra)}">${o.statusObra}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button onclick="openDrawer('${o.pep}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 text-xs font-semibold transition">
+                Detalhes
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const macroFilter = document.getElementById('filterMacro').value;
+      const tasks = getFilteredTasks(currentFilteredObras, macroFilter);
+
+      // 1. Gráfico de Barras Horizontais Empilhadas (Macro Etapas)
+      const macros = ['Execução', 'Comissionamento', 'Energização'];
+      const countBy = (status) => macros.map(m => tasks.filter(t => t.macro === m && t.status === status).length);
+
+      if (charts.macro) charts.macro.destroy();
+      charts.macro = new Chart(document.getElementById('chartMacro'), {
+        type: 'bar',
+        data: {
+          labels: macros,
+          datasets: [
+            { label: 'Concluído', data: countBy('Concluída'), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Adiantado / Prazo', data: countBy('Adiantada'), backgroundColor: '#0ea5e9', borderRadius: 4 },
+            { label: 'Não Iniciado', data: countBy('Não iniciada'), backgroundColor: isDark ? '#475569' : '#94a3b8', borderRadius: 4 },
+            { label: 'Atrasado', data: countBy('Atrasada'), backgroundColor: '#ef4444', borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { weight: '600' } } }
+          }
+        }
+      });
+
+      // 2. Gráfico de Colunas (Obras por Regional)
+      const regMap = {};
+      currentFilteredObras.forEach(o => { regMap[o.regional] = (regMap[o.regional] || 0) + 1; });
+      const regSorted = Object.entries(regMap).sort((a, b) => b[1] - a[1]);
+
+      if (charts.regional) charts.regional.destroy();
+      charts.regional = new Chart(document.getElementById('chartRegional'), {
+        type: 'bar',
+        data: {
+          labels: regSorted.map(r => r[0]),
+          datasets: [{
+            label: 'Obras',
+            data: regSorted.map(r => r[1]),
+            backgroundColor: '#0ea5e9',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+            y: { grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function renderParceirasTab() {
+      const stats = {};
+      currentFilteredObras.forEach(o => {
+        if (!stats[o.parceira]) stats[o.parceira] = { obras: 0, concluidas: 0, atrasadas: 0, total: 0 };
+        stats[o.parceira].obras++;
+        o.tarefas.forEach(t => {
+          stats[o.parceira].total++;
+          if (t.status === 'Concluída') stats[o.parceira].concluidas++;
+          if (t.status === 'Atrasada') stats[o.parceira].atrasadas++;
+        });
+      });
+
+      const sorted = Object.entries(stats).sort((a, b) => b[1].atrasadas - a[1].atrasadas);
+      const tbody = document.getElementById('tbodyParceiras');
+      tbody.innerHTML = sorted.map(([nome, s]) => {
+        const pct = s.total ? Math.round((s.atrasadas / s.total) * 100) : 0;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="px-4 py-3 font-semibold">${nome}</td>
+            <td class="px-4 py-3 text-center">${s.obras}</td>
+            <td class="px-4 py-3 text-center text-emerald-600 dark:text-emerald-400 font-semibold">${s.concluidas}</td>
+            <td class="px-4 py-3 text-center text-rose-600 dark:text-rose-400 font-bold">${s.atrasadas}</td>
+            <td class="px-4 py-3 text-right font-semibold">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      if (charts.parceiras) charts.parceiras.destroy();
+      charts.parceiras = new Chart(document.getElementById('chartParceiras'), {
+        type: 'bar',
+        data: {
+          labels: sorted.map(s => s[0]),
+          datasets: [{ label: 'Tarefas Atrasadas', data: sorted.map(s => s[1].atrasadas), backgroundColor: '#ef4444', borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, precision: 0 } },
+            y: { ticks: { color: textColor, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // Drawer de Detalhes do PEP & Notas
+    function loadNotes() {
+      try { return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+    window.openDrawer = function(pep) {
+      const obra = allObras.find(o => o.pep === pep);
+      if (!obra) return;
+      currentDrawerPep = pep;
+      document.getElementById('drawerPep').textContent = obra.pep;
+      document.getElementById('drawerTitulo').textContent = obra.descricao;
+      document.getElementById('drawerMeta').textContent = `${obra.regional} • ${obra.parceira} • RO: ${obra.ro}`;
+      document.getElementById('drawerNote').value = loadNotes()[pep] || '';
+
+      const tasksEl = document.getElementById('drawerTasks');
+      if (!obra.tarefas.length) {
+        tasksEl.innerHTML = `<p class="text-xs text-slate-400">Nenhuma tarefa de Execução, Comissionamento ou Energização vinculada a este PEP.</p>`;
+      } else {
+        tasksEl.innerHTML = obra.tarefas.map(t => {
+          const badge = t.status === 'Atrasada' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+            : t.status === 'Concluída' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+            : t.status === 'Adiantada' ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400">${t.macro}</span>
+                  <p class="text-xs font-semibold">${t.nome}</p>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badge}">${t.status}</span>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Realizado: <strong>${t.realizado}%</strong></span>
+                <span>Meta: ${t.fimMeta || '—'}</span>
+              </div>
+              ${t.comentario ? `<p class="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 italic">${t.comentario}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('drawerOverlay').classList.remove('hidden');
+      document.getElementById('drawerDetail').classList.remove('translate-x-full');
+    };
+
+    function closeDrawer() {
+      document.getElementById('drawerOverlay').classList.add('hidden');
+      document.getElementById('drawerDetail').classList.add('translate-x-full');
+    }
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+
+    document.getElementById('btnSaveNote').addEventListener('click', () => {
+      if (!currentDrawerPep) return;
+      // [SUPABASE] Substituir por upsert em tabela de notas_campo
+      const notes = loadNotes();
+      notes[currentDrawerPep] = document.getElementById('drawerNote').value.trim();
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+      showToast('Anotação de campo salva!');
+    });
+
+    // Exportar CSV
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const headers = ['PEP', 'Descricao', 'Regional', 'Parceira', 'RO', 'Status_Obra', 'Execucao_Pct', 'Comissionamento_Pct', 'Tarefas_Atrasadas'];
+      const rows = currentFilteredObras.map(o => [
+        o.pep,
+        `"${(o.descricao || '').replace(/"/g, '""')}"`,
+        o.regional,
+        o.parceira,
+        o.ro,
+        o.statusObra,
+        calcMacroPct(o, 'Execução') ?? '',
+        calcMacroPct(o, 'Comissionamento') ?? '',
+        o.tarefas.filter(t => t.status === 'Atrasada').length
+      ].join(';'));
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'controle_obras_riceli.csv';
+      a.click();
+      showToast('CSV exportado com sucesso!');
+    });
+
+    // Modal de Importação de Planilhas (.xlsx) via SheetJS
+    const modalImport = document.getElementById('modalImport');
+    const closeImport = () => { modalImport.classList.add('hidden'); modalImport.classList.remove('flex'); };
+    document.getElementById('btnOpenImport').addEventListener('click', () => {
+      modalImport.classList.remove('hidden');
+      modalImport.classList.add('flex');
+    });
+    document.getElementById('btnCloseImport').addEventListener('click', closeImport);
+    document.getElementById('btnCancelImport').addEventListener('click', closeImport);
+
+    function normKey(k) {
+      return String(k || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    }
+
+    function readFileAsWorkbook(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            resolve(wb);
+          } catch (err) { reject(err); }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    document.getElementById('btnProcessImport').addEventListener('click', async () => {
+      const fPort = document.getElementById('filePortfolio').files[0];
+      const fCron = document.getElementById('fileCronograma').files[0];
+      const statusEl = document.getElementById('importStatus');
+
+      if (!fPort) {
+        showToast('Selecione ao menos a planilha de Portfólio (.xlsx).', 'error');
+        return;
+      }
+
+      try {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Lendo planilhas...';
+
+        const wbPort = await readFileAsWorkbook(fPort);
+        const sheetName = wbPort.SheetNames.find(n => normKey(n) === 'BASE') || wbPort.SheetNames[0];
+        const rawPort = XLSX.utils.sheet_to_json(wbPort.Sheets[sheetName], { defval: '' });
+
+        const obrasMap = new Map();
+        rawPort.forEach(row => {
+          const r = {};
+          Object.keys(row).forEach(k => r[normKey(k)] = row[k]);
+          const rp = String(r['RP'] || '');
+          if (rp && !normKey(rp).includes('RICELI')) return;
+          const pep = String(r['PEP'] || '').trim().toUpperCase();
+          if (!pep) return;
+          obrasMap.set(pep, {
+            pep,
+            descricao: String(r['SUBESTACAO'] || r['DESCRICAO'] || r['OBRA'] || pep),
+            regional: String(r['REGIONAL'] || 'Não informada'),
+            parceira: String(r['PARCEIRA ATUAL'] || r['PARCEIRA'] || 'Não informada'),
+            ro: String(r['RO'] || 'Não informado'),
+            statusObra: String(r['STATUS OBRA'] || r['STATUS'] || 'Em acompanhamento'),
+            tarefas: []
+          });
+        });
+
+        let taskTotal = 0;
+        if (fCron) {
+          const wbCron = await readFileAsWorkbook(fCron);
+          const sCron = wbCron.Sheets[wbCron.SheetNames[0]];
+          // Cabeçalho na linha 3 (range: 2)
+          const rawCron = XLSX.utils.sheet_to_json(sCron, { range: 2, defval: '' });
+          const allowed = ['EXECUCAO', 'COMISSIONAMENTO', 'ENERGIZACAO'];
+
+          rawCron.forEach((row, i) => {
+            const r = {};
+            Object.keys(row).forEach(k => r[normKey(k)] = row[k]);
+            const pep = String(r['PEP'] || '').trim().toUpperCase();
+            if (!obrasMap.has(pep)) return;
+            const macroNorm = normKey(r['MACRO ETAPA'] || r['MACRO'] || '');
+            if (!allowed.some(a => macroNorm.includes(a))) return;
+
+            const macroLabel = macroNorm.includes('EXEC') ? 'Execução' : (macroNorm.includes('COMIS') ? 'Comissionamento' : 'Energização');
+            const realRaw = String(r['REALIZADO'] || '0').replace('%', '').replace(',', '.');
+            const realizado = Math.min(100, Math.max(0, Math.round(parseFloat(realRaw) || 0)));
+            let status = String(r['STATUS'] || '').trim();
+            if (!status) status = realizado >= 100 ? 'Concluída' : (realizado > 0 ? 'Adiantada' : 'Não iniciada');
+
+            obrasMap.get(pep).tarefas.push({
+              id: `${pep}-X${i}`,
+              macro: macroLabel,
+              nome: String(r['TAREFA'] || r['NOME DA TAREFA'] || r['ATIVIDADE'] || macroLabel),
+              status,
+              planejado: parseFloat(String(r['PLANEJADO'] || '0').replace('%', '').replace(',', '.')) || 0,
+              realizado,
+              fimMeta: String(r['FIM (META)'] || r['TERMINO (META)'] || ''),
+              comentario: String(r['COMENTARIO (PROJECAO)'] || r['COMENTARIO'] || '')
+            });
+            taskTotal++;
+          });
+        }
+
+        if (!obrasMap.size) {
+          showToast('Nenhum PEP encontrado para RP = Riceli Eugenio.', 'error');
+          statusEl.classList.add('hidden');
+          return;
+        }
+
+        allObras = Array.from(obrasMap.values());
+        populateFilters();
+        applyFilters();
+        document.getElementById('dataSourceBadge').innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span>Atualizado via Excel (${allObras.length} obras / ${taskTotal} tarefas)</span>
+        `;
+        statusEl.classList.add('hidden');
+        closeImport();
+        showToast(`Importado: ${allObras.length} obras e ${taskTotal} tarefas!`);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Erro ao ler as planilhas. Verifique se são arquivos .xlsx válidos.';
+        showToast('Erro ao processar as planilhas.', 'error');
+      }
+    });
+
+    // Eventos de filtro
+    ['filterSearch', 'filterRegional', 'filterParceira', 'filterRO', 'filterStatusObra', 'filterMacro'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener(id === 'filterSearch' ? 'input' : 'change', applyFilters);
+    });
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      ['filterSearch', 'filterRegional', 'filterParceira', 'filterRO', 'filterStatusObra', 'filterMacro'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      applyFilters();
+    });
+
+    // Inicialização
+    initTheme();
+    populateFilters();
+    applyFilters();
+  </script>
+</body>
+</html>
