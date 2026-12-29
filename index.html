@@ -802,8 +802,8 @@ index-v6.html
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
     let expandAllEnergMonths = false;
-    let energChartFromYear = null; // null = todos os anos; ex: 2025 -> mostra 2025, 2026, 2027, 2028...
-    let cumChartFromYear = null;   // null = todos os anos; ex: 2025 -> mostra 2025, 2026, 2027, 2028...
+    let energSelectedYears = null; // null = Todos; Array de anos exatos (ex: [2026] ou [2026, 2027])
+    let cumSelectedYears = null;   // null = Todos; Array de anos exatos (ex: [2026] ou [2026, 2027])
     let expandedEnergMonths = new Set();
     let charts = { macro: null, regional: null, parceiras: null, energMensal: null, energAcumulada: null };
 
@@ -1100,27 +1100,28 @@ index-v6.html
       const validGroups = groups.filter(g => g.key !== 'SEM_DATA');
       const availableYears = [...new Set(validGroups.map(g => Number(g.key.split('-')[0])).filter(Boolean))].sort((a, b) => a - b);
 
-      const renderYearButtons = (containerId, activeFromYear, onSelectCode) => {
+      const renderYearButtons = (containerId, selectedYears, handlerName) => {
         const el = document.getElementById(containerId);
         if (!el) return;
-        const btnBase = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition border';
+        const btnBase = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border select-none';
         const activeCls = 'bg-sky-600 text-white border-sky-600 shadow-sm';
         const inactiveCls = 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
 
-        let html = `<button type="button" onclick="${onSelectCode}(null)" class="${btnBase} ${activeFromYear === null ? activeCls : inactiveCls}">Todos</button>`;
+        const isAllActive = selectedYears === null;
+        let html = `<button type="button" onclick="${handlerName}(null, event)" class="${btnBase} ${isAllActive ? activeCls : inactiveCls}">Todos</button>`;
         availableYears.forEach(y => {
           const shortY = String(y).slice(-2);
-          const isAct = activeFromYear === y;
-          html += `<button type="button" onclick="${onSelectCode}(${y})" title="Mostrar de ${y} em diante" class="${btnBase} ${isAct ? activeCls : inactiveCls}">${shortY}+</button>`;
+          const isAct = Array.isArray(selectedYears) && selectedYears.includes(y);
+          html += `<button type="button" onclick="${handlerName}(${y}, event)" title="Clique para ver só ${y} (Ctrl+clique para múltiplos anos)" class="${btnBase} ${isAct ? activeCls : inactiveCls}">${shortY}</button>`;
         });
         el.innerHTML = html;
       };
 
-      renderYearButtons('energVolYearButtons', energChartFromYear, 'setEnergVolFromYear');
-      renderYearButtons('energCumYearButtons', cumChartFromYear, 'setEnergCumFromYear');
+      renderYearButtons('energVolYearButtons', energSelectedYears, 'toggleEnergVolYear');
+      renderYearButtons('energCumYearButtons', cumSelectedYears, 'toggleEnergCumYear');
 
-      const volGroups = energChartFromYear
-        ? groups.filter(g => g.key !== 'SEM_DATA' && Number(g.key.split('-')[0]) >= energChartFromYear)
+      const volGroups = Array.isArray(energSelectedYears) && energSelectedYears.length
+        ? groups.filter(g => g.key !== 'SEM_DATA' && energSelectedYears.includes(Number(g.key.split('-')[0])))
         : groups;
 
       // Gráfico 1: Barras Empilhadas por Mês
@@ -1167,15 +1168,16 @@ index-v6.html
       });
 
       // Gráfico 2: Energizações Acumuladas (Linha com preenchimento)
-      const cumGroups = cumChartFromYear
-        ? validGroups.filter(g => Number(g.key.split('-')[0]) >= cumChartFromYear)
+      const hasCumYearFilter = Array.isArray(cumSelectedYears) && cumSelectedYears.length > 0;
+      const cumGroups = hasCumYearFilter
+        ? validGroups.filter(g => cumSelectedYears.includes(Number(g.key.split('-')[0])))
         : validGroups;
 
-      // Calcula acumulado base anterior caso o usuário filtre a partir de um ano específico
+      const minSelectedCumYear = hasCumYearFilter ? Math.min(...cumSelectedYears) : null;
       let runningTotal = 0;
-      if (cumChartFromYear) {
+      if (minSelectedCumYear !== null) {
         validGroups.forEach(g => {
-          if (Number(g.key.split('-')[0]) < cumChartFromYear) {
+          if (Number(g.key.split('-')[0]) < minSelectedCumYear) {
             runningTotal += g.items.length;
           }
         });
@@ -1298,18 +1300,38 @@ index-v6.html
       }).join('');
     }
 
-    window.setEnergVolFromYear = function(year) {
-      energChartFromYear = year;
+    function applyMultiYearToggle(currentArr, year, ev) {
+      if (year === null) return null;
+      const multi = !!(ev && (ev.ctrlKey || ev.metaKey));
+      if (!multi) {
+        // Clique simples: se já estava sozinho no ano, volta para Todos; senão, foca só nesse ano
+        if (Array.isArray(currentArr) && currentArr.length === 1 && currentArr[0] === year) {
+          return null;
+        }
+        return [year];
+      }
+      const base = Array.isArray(currentArr) ? [...currentArr] : [];
+      const idx = base.indexOf(year);
+      if (idx >= 0) {
+        base.splice(idx, 1);
+        return base.length ? base : null;
+      }
+      base.push(year);
+      return base.sort((a, b) => a - b);
+    }
+
+    window.toggleEnergVolYear = function(year, ev) {
+      energSelectedYears = applyMultiYearToggle(energSelectedYears, year, ev);
       renderEnergizacoesTab();
     };
-    window.setEnergCumFromYear = function(year) {
-      cumChartFromYear = year;
+    window.toggleEnergCumYear = function(year, ev) {
+      cumSelectedYears = applyMultiYearToggle(cumSelectedYears, year, ev);
       renderEnergizacoesTab();
     };
     document.getElementById('filterEnergAno').addEventListener('change', (e) => {
       const y = e.target.value ? Number(e.target.value) : null;
-      energChartFromYear = y;
-      cumChartFromYear = y;
+      energSelectedYears = y ? [y] : null;
+      cumSelectedYears = y ? [y] : null;
       renderEnergizacoesTab();
     });
     document.getElementById('filterEnergStatus').addEventListener('change', renderEnergizacoesTab);
