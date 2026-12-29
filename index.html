@@ -1,4 +1,4 @@
-index-v2.html
+index-v3.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR" class="light">
@@ -101,9 +101,12 @@ index-v2.html
 
     <!-- Navegação por Abas + Indicador de Fonte -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 w-fit">
+      <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 w-fit gap-1">
         <button data-tab="visao-geral" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">
           Visão Geral & PEPs
+        </button>
+        <button data-tab="energizacoes" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          Energizações por Mês
         </button>
         <button data-tab="parceiras" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
           Responsáveis / Recursos (Atrasos)
@@ -295,7 +298,80 @@ index-v2.html
       </section>
     </div>
 
-    <!-- ABA 2: RESPONSÁVEIS / RECURSOS -->
+    <!-- ABA 2: ENERGIZAÇÕES POR MÊS -->
+    <div id="tab-energizacoes" class="hidden space-y-5">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">⚡ Total com Previsão</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="energKpiTotal" class="text-3xl font-extrabold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">PEPs</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Com tarefa de Energização SE</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+          <p class="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wide">📅 Próximos 3 Meses</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="energKpiProximos3" class="text-3xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">PEPs</span>
+          </div>
+          <p id="energKpiProximos3Sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">A partir do mês atual</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">🗂 Origem da Data</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="energKpiProjecoes" class="text-2xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Projeção •</span>
+            <span id="energKpiMetas" class="text-2xl font-extrabold tracking-tight text-amber-500">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Meta</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Prioridade: TÉRMINO (PROJEÇÃO) → FIM (META)</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">✓ Status de Energização</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="energKpiConcl" class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Concl. •</span>
+            <span id="energKpiPrev" class="text-2xl font-extrabold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Previstas</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">No recorte dos filtros acima</p>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold">Volume de Energizações por Mês (PEPs)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Empilhado por origem da data: <span class="text-sky-600 dark:text-sky-400 font-semibold">Projeção</span>, <span class="text-amber-500 font-semibold">Meta</span> e <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Concluída</span>.</p>
+            </div>
+            <select id="filterEnergAno" class="w-fit rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">Todos os anos</option>
+            </select>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartEnergMensal"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow flex flex-col">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold">Cronograma Mensal de Obras</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Clique em uma obra para abrir os detalhes.</p>
+            </div>
+            <button id="btnToggleShowAllEnerg" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline whitespace-nowrap">Expandir todos</button>
+          </div>
+          <div id="energTimelineList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 3: RESPONSÁVEIS / RECURSOS -->
     <div id="tab-parceiras" class="hidden space-y-5">
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
@@ -350,7 +426,7 @@ index-v2.html
           <ul class="list-disc list-inside space-y-0.5 text-[11px]">
             <li><strong>Execução:</strong> Mobilização, Serviços Civis / Eletromecânicos, Serviços de Execução</li>
             <li><strong>Comissionamento:</strong> Comissionamento Eletromecânico</li>
-            <li><strong>Energização:</strong> Energização SE</li>
+            <li><strong>Energização:</strong> Energização SE (usa <code>TÉRMINO (PROJEÇÃO)</code> ou <code>FIM (META)</code>)</li>
             <li><strong>Encerramento:</strong> Encerramento Técnico ou Imobilização</li>
           </ul>
         </div>
@@ -393,62 +469,74 @@ index-v2.html
   </aside>
 
   <script>
-    const NOTES_STORAGE_KEY = 'eqt_obras_notas_campo_v3';
+    const NOTES_STORAGE_KEY = 'eqt_obras_notas_campo_v4';
     const DEFAULT_RESPONSAVEL = 'RICELI EUGENIO RIBEIRO';
+    const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const MESES_LONGOS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
-    // Normaliza texto (remove acentos, deixa maiúsculo e remove espaços extras)
     function normKey(k) {
       return String(k || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
     }
 
-    // Classifica a tarefa exatamente nas 6 atividades pedidas, independente de MACRO ETAPA estar vazia
     function classifyScopeTask(nomeTarefaRaw) {
       const n = normKey(nomeTarefaRaw);
       if (!n) return null;
-
-      // 1. Execução: Mobilização, Serviços Civis / Eletromecânicos, Serviços de Execução
-      if (n.includes('MOBILIZACAO') || n.includes('SERVICOS CIVIS') || n.includes('SERVICOS DE EXECUCAO')) {
-        return 'Execução';
-      }
-      // 2. Comissionamento: Comissionamento Eletromecânico
-      if (n.includes('COMISSIONAMENTO ELETROMECANICO')) {
-        return 'Comissionamento';
-      }
-      // 3. Energização: Energização SE
-      if (n.includes('ENERGIZACAO SE') || (n.includes('ENERGIZACAO') && !n.includes('PRE'))) {
-        return 'Energização';
-      }
-      // 4. Encerramento: Encerramento Técnico ou Imobilização
-      if (n.includes('ENCERRAMENTO TECNICO') || n.includes('IMOBILIZACAO')) {
-        return 'Encerramento';
-      }
+      if (n.includes('MOBILIZACAO') || n.includes('SERVICOS CIVIS') || n.includes('SERVICOS DE EXECUCAO')) return 'Execução';
+      if (n.includes('COMISSIONAMENTO ELETROMECANICO')) return 'Comissionamento';
+      if (n.includes('ENERGIZACAO SE') || (n.includes('ENERGIZACAO') && !n.includes('PRE'))) return 'Energização';
+      if (n.includes('ENCERRAMENTO TECNICO') || n.includes('IMOBILIZACAO')) return 'Encerramento';
       return null;
     }
 
-    // Base demonstrativa enxuta apenas para a tela inicial antes da importação
+    function parseExcelDateObj(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number' && val > 20000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) {
+          // Corrige fuso para evitar retroceder 1 dia em datas puras do Excel
+          return new Date(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+        }
+      }
+      const str = String(val).trim();
+      if (!str || str === '-' || str === '—') return null;
+      // Formato DD/MM/YYYY
+      const brMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (brMatch) {
+        const dt = new Date(Number(brMatch[3]), Number(brMatch[2]) - 1, Number(brMatch[1]));
+        if (!isNaN(dt.getTime())) return dt;
+      }
+      // Formato YYYY-MM-DD
+      const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        const dt = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+        if (!isNaN(dt.getTime())) return dt;
+      }
+      const dt = new Date(str);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatDateBR(dt) {
+      if (!dt || !(dt instanceof Date) || isNaN(dt.getTime())) return '—';
+      const d = String(dt.getDate()).padStart(2, '0');
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const y = dt.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
     function buildInitialDataset() {
       const demo = [
-        { pep: 'GO-2732608BAY0.C', instalacao: 'SE RIO VERDE', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado', macroTasks: [
-          ['Execução', 'Mobilização', 'Não Iniciado', 0],
-          ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0],
-          ['Energização', 'Energização SE', 'Não Iniciado', 0],
-          ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]
-        ]},
-        { pep: 'GO-2732608BCA0.F', instalacao: 'SE MONTIVIDIU', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado', macroTasks: [
-          ['Energização', 'Energização SE', 'Não Iniciado', 0]
-        ]},
-        { pep: 'GO-2732808MOP0.B', instalacao: 'SE ITAPURANGA T', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado', macroTasks: [
-          ['Execução', 'Mobilização', 'Não Iniciado', 0],
-          ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0],
-          ['Energização', 'Energização SE', 'Não Iniciado', 0],
-          ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]
-        ]},
-        { pep: 'GO-2732808MOP0.K', instalacao: 'SE PETROLINA', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado', macroTasks: [
-          ['Execução', 'Mobilização', 'Não Iniciado', 0],
-          ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0],
-          ['Energização', 'Energização SE', 'Não Iniciado', 0],
-          ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]
-        ]}
+        { pep: 'GO-2732608BAY0.C', instalacao: 'SE RIO VERDE', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado',
+          energDate: new Date(2027, 0, 12), energOrigem: 'Projeção',
+          macroTasks: [['Execução', 'Mobilização', 'Não Iniciado', 0], ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0], ['Energização', 'Energização SE', 'Não Iniciado', 0], ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]] },
+        { pep: 'GO-2732608BCA0.F', instalacao: 'SE MONTIVIDIU', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado',
+          energDate: new Date(2027, 2, 4), energOrigem: 'Meta',
+          macroTasks: [['Energização', 'Energização SE', 'Não Iniciado', 0]] },
+        { pep: 'GO-2732808MOP0.B', instalacao: 'SE ITAPURANGA T', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado',
+          energDate: new Date(2027, 1, 5), energOrigem: 'Projeção',
+          macroTasks: [['Execução', 'Mobilização', 'Não Iniciado', 0], ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0], ['Energização', 'Energização SE', 'Não Iniciado', 0], ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]] },
+        { pep: 'GO-2732808MOP0.K', instalacao: 'SE PETROLINA', tipoProjeto: 'AMPLIAÇÃO DE SUBESTAÇÃO', responsavel: DEFAULT_RESPONSAVEL, parceira: 'Não informado',
+          energDate: new Date(2027, 1, 18), energOrigem: 'Meta',
+          macroTasks: [['Execução', 'Mobilização', 'Não Iniciado', 0], ['Execução', 'Serviços Civis / Eletromecânicos', 'Não Iniciado', 0], ['Energização', 'Energização SE', 'Não Iniciado', 0], ['Encerramento', 'Encerramento Técnico', 'Não Iniciado', 0]] }
       ];
 
       return demo.map(d => {
@@ -460,7 +548,9 @@ index-v2.html
           planejado: 0,
           realizado: t[3],
           peso: 1,
-          fimMeta: '—',
+          fimMeta: formatDateBR(d.energDate),
+          fimMetaObj: t[0] === 'Energização' && d.energOrigem === 'Meta' ? d.energDate : null,
+          fimProjObj: t[0] === 'Energização' && d.energOrigem === 'Projeção' ? d.energDate : null,
           comentario: ''
         }));
         return {
@@ -471,7 +561,7 @@ index-v2.html
           responsavel: d.responsavel,
           parceira: d.parceira,
           statusObra: 'Não iniciada',
-          proximoMarco: '—',
+          proximoMarco: formatDateBR(d.energDate),
           atrasosCount: 0,
           comentariosProj: [],
           tarefas
@@ -482,7 +572,8 @@ index-v2.html
     let allObras = buildInitialDataset();
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
-    let charts = { macro: null, regional: null, parceiras: null };
+    let expandAllEnergMonths = false;
+    let charts = { macro: null, regional: null, parceiras: null, energMensal: null };
 
     function showToast(msg, type = 'ok') {
       const toast = document.getElementById('toast');
@@ -501,6 +592,7 @@ index-v2.html
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('eqt_obras_theme', isDark ? 'dark' : 'light');
       renderCharts();
+      renderEnergizacoesTab();
     });
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -511,7 +603,9 @@ index-v2.html
         });
         btn.className = 'tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
         document.getElementById('tab-visao-geral').classList.toggle('hidden', target !== 'visao-geral');
+        document.getElementById('tab-energizacoes').classList.toggle('hidden', target !== 'energizacoes');
         document.getElementById('tab-parceiras').classList.toggle('hidden', target !== 'parceiras');
+        if (target === 'energizacoes') renderEnergizacoesTab();
         if (target === 'parceiras') renderParceirasTab();
       });
     });
@@ -559,6 +653,41 @@ index-v2.html
       return totalWeight ? Math.round(weightedSum / totalWeight) : 0;
     }
 
+    // Extrai a data de energização de cada PEP com prioridade: TÉRMINO (PROJEÇÃO) -> FIM (META)
+    function extractEnergizacoes(obras) {
+      const items = [];
+      obras.forEach(o => {
+        const energTasks = o.tarefas.filter(t => t.macro === 'Energização');
+        if (!energTasks.length) return;
+        const t = energTasks[0];
+        let dateObj = null;
+        let origem = 'Sem data';
+        if (t.fimProjObj) {
+          dateObj = t.fimProjObj;
+          origem = 'Projeção';
+        } else if (t.fimMetaObj) {
+          dateObj = t.fimMetaObj;
+          origem = 'Meta';
+        }
+        const concluida = normKey(t.status).includes('CONCLU') || Number(t.realizado) >= 100;
+        items.push({
+          pep: o.pep,
+          instalacao: o.instalacao,
+          descricao: o.descricao,
+          status: t.status,
+          concluida,
+          dateObj,
+          dateStr: formatDateBR(dateObj),
+          origem,
+          year: dateObj ? dateObj.getFullYear() : null,
+          monthKey: dateObj ? `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}` : 'SEM_DATA',
+          monthLabel: dateObj ? `${MESES_CURTOS[dateObj.getMonth()]}/${dateObj.getFullYear()}` : 'Sem data',
+          monthLongLabel: dateObj ? `${MESES_LONGOS[dateObj.getMonth()].toUpperCase()} ${dateObj.getFullYear()}` : 'SEM DATA DEFINIDA'
+        });
+      });
+      return items;
+    }
+
     function applyFilters() {
       const search = document.getElementById('filterSearch').value.trim().toLowerCase();
       const resp = document.getElementById('filterResponsavel').value;
@@ -581,6 +710,7 @@ index-v2.html
       renderKPIs(currentFilteredObras, tasks);
       renderTable(currentFilteredObras);
       renderCharts();
+      renderEnergizacoesTab();
       renderParceirasTab();
     }
 
@@ -669,6 +799,150 @@ index-v2.html
         `;
       }).join('');
     }
+
+    function renderEnergizacoesTab() {
+      const allItems = extractEnergizacoes(currentFilteredObras);
+      const anoSel = document.getElementById('filterEnergAno');
+      const prevAno = anoSel.value;
+      const anos = [...new Set(allItems.map(i => i.year).filter(Boolean))].sort((a, b) => a - b);
+      anoSel.innerHTML = `<option value="">Todos os anos</option>` + anos.map(a => `<option value="${a}">${a}</option>`).join('');
+      if (prevAno && anos.includes(Number(prevAno))) anoSel.value = prevAno;
+      else anoSel.value = '';
+
+      const filtroAno = anoSel.value ? Number(anoSel.value) : null;
+      const items = filtroAno ? allItems.filter(i => i.year === filtroAno) : allItems;
+
+      const projCount = items.filter(i => i.origem === 'Projeção').length;
+      const metaCount = items.filter(i => i.origem === 'Meta').length;
+      const conclCount = items.filter(i => i.concluida).length;
+      const prevCount = items.length - conclCount;
+
+      const now = new Date();
+      const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const end3Months = new Date(now.getFullYear(), now.getMonth() + 3, 0, 23, 59, 59);
+      const next3 = items.filter(i => i.dateObj && i.dateObj >= startMonth && i.dateObj <= end3Months).length;
+
+      document.getElementById('energKpiTotal').textContent = items.length;
+      document.getElementById('energKpiProximos3').textContent = next3;
+      document.getElementById('energKpiProximos3Sub').textContent = `${MESES_CURTOS[startMonth.getMonth()]}/${startMonth.getFullYear()} a ${MESES_CURTOS[end3Months.getMonth()]}/${end3Months.getFullYear()}`;
+      document.getElementById('energKpiProjecoes').textContent = projCount;
+      document.getElementById('energKpiMetas').textContent = metaCount;
+      document.getElementById('energKpiConcl').textContent = conclCount;
+      document.getElementById('energKpiPrev').textContent = prevCount;
+
+      // Agrupar por mês
+      const map = new Map();
+      items.forEach(item => {
+        if (!map.has(item.monthKey)) {
+          map.set(item.monthKey, {
+            key: item.monthKey,
+            label: item.monthLabel,
+            longLabel: item.monthLongLabel,
+            items: []
+          });
+        }
+        map.get(item.monthKey).items.push(item);
+      });
+
+      const groups = Array.from(map.values()).sort((a, b) => {
+        if (a.key === 'SEM_DATA') return 1;
+        if (b.key === 'SEM_DATA') return -1;
+        return a.key.localeCompare(b.key);
+      });
+
+      // Gráfico empilhado por origem / concluída
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+
+      if (charts.energMensal) charts.energMensal.destroy();
+      charts.energMensal = new Chart(document.getElementById('chartEnergMensal'), {
+        type: 'bar',
+        data: {
+          labels: groups.map(g => g.label),
+          datasets: [
+            {
+              label: 'Concluída',
+              data: groups.map(g => g.items.filter(i => i.concluida).length),
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            },
+            {
+              label: 'Término (Projeção)',
+              data: groups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Projeção').length),
+              backgroundColor: '#0ea5e9',
+              borderRadius: 4
+            },
+            {
+              label: 'Fim (Meta)',
+              data: groups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Meta').length),
+              backgroundColor: '#f59e0b',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+            y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
+          }
+        }
+      });
+
+      // Lista cronológica de obras por mês
+      const listEl = document.getElementById('energTimelineList');
+      if (!groups.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Nenhuma tarefa de Energização SE encontrada no recorte atual.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = groups.map(g => {
+        const sortedItems = [...g.items].sort((a, b) => {
+          if (!a.dateObj && !b.dateObj) return 0;
+          if (!a.dateObj) return 1;
+          if (!b.dateObj) return -1;
+          return a.dateObj - b.dateObj;
+        });
+        const shown = expandAllEnergMonths ? sortedItems : sortedItems.slice(0, 4);
+        const hiddenCount = sortedItems.length - shown.length;
+        const rowsHtml = shown.map(i => {
+          const originBadge = i.concluida
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : (i.origem === 'Projeção' ? 'text-sky-600 dark:text-sky-400' : 'text-amber-500');
+          return `
+            <button onclick="openDrawer('${i.pep.replace(/'/g, "\\'")}')" class="w-full text-left flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${i.pep} — ${i.instalacao}</p>
+              </div>
+              <span class="text-[11px] font-medium whitespace-nowrap ${originBadge}">
+                ${i.dateStr} • ${i.concluida ? 'Concluída' : i.origem}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold tracking-wide text-slate-700 dark:text-slate-200">${g.longLabel}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">${g.items.length} obra(s)</span>
+            </div>
+            <div class="divide-y divide-slate-200/60 dark:divide-slate-700/50">${rowsHtml}</div>
+            ${hiddenCount > 0 ? `<p class="text-[11px] text-slate-400 mt-1 px-2">+ ${hiddenCount} obra(s) neste mês…</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filterEnergAno').addEventListener('change', renderEnergizacoesTab);
+    document.getElementById('btnToggleShowAllEnerg').addEventListener('click', (e) => {
+      expandAllEnergMonths = !expandAllEnergMonths;
+      e.target.textContent = expandAllEnergMonths ? 'Recolher lista' : 'Expandir todos';
+      renderEnergizacoesTab();
+    });
 
     function renderCharts() {
       const isDark = document.documentElement.classList.contains('dark');
@@ -810,7 +1084,7 @@ index-v2.html
               </div>
               <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                 <span>Realizado: <strong>${t.realizado}%</strong></span>
-                <span>Meta: ${t.fimMeta || '—'}</span>
+                <span>Data: ${t.fimMeta || '—'}</span>
               </div>
               ${t.comentario ? `<p class="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 italic">${t.comentario}</p>` : ''}
             </div>
@@ -867,16 +1141,6 @@ index-v2.html
     document.getElementById('btnCloseImport').addEventListener('click', closeImport);
     document.getElementById('btnCancelImport').addEventListener('click', closeImport);
 
-    function parseExcelDate(val) {
-      if (!val) return '';
-      if (typeof val === 'number' && val > 20000) {
-        const dt = new Date((val - 25569) * 86400 * 1000);
-        if (!isNaN(dt)) return dt.toLocaleDateString('pt-BR');
-      }
-      const dt = new Date(val);
-      return isNaN(dt) ? String(val).trim() : dt.toLocaleDateString('pt-BR');
-    }
-
     function parsePct(val) {
       if (typeof val === 'number') {
         const n = val <= 1 ? val * 100 : val;
@@ -898,7 +1162,7 @@ index-v2.html
           return r;
         }
       }
-      return 2; // linha 3 por padrão
+      return 2;
     }
 
     function readFileAsWorkbook(file) {
@@ -944,7 +1208,7 @@ index-v2.html
 
           const nomeTarefa = String(r['NOME TAREFA'] || '').trim();
           const macroLabel = classifyScopeTask(nomeTarefa);
-          if (!macroLabel) return; // Ignora tarefas fora das 6 atividades solicitadas
+          if (!macroLabel) return;
 
           const instalacao = String(r['INSTALACAO'] || r['NOME PROJETO'] || pep).trim();
           const tipoProjeto = String(r['TIPO PROJETO'] || r['DESCRICAO PI'] || 'Não informado').trim();
@@ -953,8 +1217,9 @@ index-v2.html
           const realizado = parsePct(r['REALIZADO']);
           const planejado = parsePct(r['PLANEJADO']);
           const peso = Math.max(0.1, parseFloat(String(r['PESO FISICO'] || '1').replace(',', '.')) || 1);
-          const fimMeta = parseExcelDate(r['FIM (META)']);
-          const fimProj = parseExcelDate(r['TERMINO (PROJECAO)']);
+          const fimMetaObj = parseExcelDateObj(r['FIM (META)']);
+          const fimProjObj = parseExcelDateObj(r['TERMINO (PROJECAO)']);
+          const fimMeta = fimProjObj ? formatDateBR(fimProjObj) : (fimMetaObj ? formatDateBR(fimMetaObj) : '');
           const comentario = String(r['COMENTARIO (PROJECAO)'] || '').trim();
           let status = String(r['STATUS'] || '').trim();
           if (!status) status = realizado >= 100 ? 'Concluída' : (realizado > 0 ? 'Em andamento' : 'Não Iniciado');
@@ -985,7 +1250,9 @@ index-v2.html
             planejado,
             realizado,
             peso,
-            fimMeta: fimProj || fimMeta,
+            fimMeta,
+            fimMetaObj,
+            fimProjObj,
             comentario
           });
           if (normKey(status).includes('ATRAS')) obra.atrasosCount++;
@@ -993,7 +1260,6 @@ index-v2.html
           taskTotal++;
         });
 
-        // Consolidar status e próximo marco por PEP
         obrasMap.forEach(obra => {
           const energTasks = obra.tarefas.filter(t => t.macro === 'Energização');
           const encerTasks = obra.tarefas.filter(t => t.macro === 'Encerramento');
@@ -1056,4 +1322,4 @@ index-v2.html
   </script>
 </body>
 </html>
-Exibindo index-v2.html…
+Exibindo index-v3.html…
