@@ -1,4 +1,4 @@
-index-v3.html
+index-v4.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR" class="light">
@@ -300,9 +300,29 @@ index-v3.html
 
     <!-- ABA 2: ENERGIZAÇÕES POR MÊS -->
     <div id="tab-energizacoes" class="hidden space-y-5">
+      <!-- Barra de contexto da aba -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-4 py-3 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Previsão Cronológica de Energização de Obras por Mês</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Fonte: TÉRMINO (PROJEÇÃO) / FIM (META)</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">Escopo: Energização SE</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="filterEnergAno" class="w-fit rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todos os anos</option>
+          </select>
+          <select id="filterEnergStatus" class="w-fit rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="TODAS">Status: Todas</option>
+            <option value="PREVISTAS">Apenas Previstas</option>
+            <option value="CONCLUIDAS">Apenas Concluídas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPIs de Energização -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">⚡ Total com Previsão</p>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">⚡ Total de Energizações</p>
           <div class="mt-2 flex items-baseline gap-2">
             <span id="energKpiTotal" class="text-3xl font-extrabold tracking-tight">0</span>
             <span class="text-xs text-slate-500 dark:text-slate-400">PEPs</span>
@@ -311,7 +331,7 @@ index-v3.html
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
-          <p class="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wide">📅 Próximos 3 Meses</p>
+          <p class="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wide">📅 Próximos 3 Meses (Q1)</p>
           <div class="mt-2 flex items-baseline gap-2">
             <span id="energKpiProximos3" class="text-3xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400">0</span>
             <span class="text-xs text-slate-500 dark:text-slate-400">PEPs</span>
@@ -320,21 +340,21 @@ index-v3.html
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">🗂 Origem da Data</p>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">🗂 Base de Cálculo</p>
           <div class="mt-2 flex items-baseline gap-2">
             <span id="energKpiProjecoes" class="text-2xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400">0</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Projeção •</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Projeções •</span>
             <span id="energKpiMetas" class="text-2xl font-extrabold tracking-tight text-amber-500">0</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Meta</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Metas</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Prioridade: TÉRMINO (PROJEÇÃO) → FIM (META)</p>
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Origem de data automática</p>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
           <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">✓ Status de Energização</p>
           <div class="mt-2 flex items-baseline gap-2">
             <span id="energKpiConcl" class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">0</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Concl. •</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Concluídas •</span>
             <span id="energKpiPrev" class="text-2xl font-extrabold tracking-tight">0</span>
             <span class="text-xs text-slate-500 dark:text-slate-400">Previstas</span>
           </div>
@@ -342,19 +362,31 @@ index-v3.html
         </div>
       </section>
 
+      <!-- Gráficos (Barras Empilhadas + Acumulada) + Cronograma Mensal -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow flex flex-col gap-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold">Volume de Energizações por Mês (PEPs)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Empilhado por origem da data: <span class="text-sky-600 dark:text-sky-400 font-semibold">Projeção</span>, <span class="text-amber-500 font-semibold">Meta</span> e <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Concluída</span>.</p>
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow flex flex-col gap-5">
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold">Volume de Energizações por Mês (PEPs)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>Concluído &nbsp;
+                  <span class="inline-block w-2 h-2 rounded-full bg-sky-500 mr-1"></span>Término (Projeção) &nbsp;
+                  <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>Fim (Meta)
+                </p>
+              </div>
             </div>
-            <select id="filterEnergAno" class="w-fit rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
-              <option value="">Todos os anos</option>
-            </select>
+            <div class="relative h-64">
+              <canvas id="chartEnergMensal"></canvas>
+            </div>
           </div>
-          <div class="relative h-72">
-            <canvas id="chartEnergMensal"></canvas>
+
+          <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800">
+            <h3 class="text-xs sm:text-sm font-bold mb-1">Energizações Acumuladas</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Evolução acumulada de PEPs energizados/previstos ao longo dos meses</p>
+            <div class="relative h-44">
+              <canvas id="chartEnergAcumulada"></canvas>
+            </div>
           </div>
         </div>
 
@@ -366,7 +398,7 @@ index-v3.html
             </div>
             <button id="btnToggleShowAllEnerg" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline whitespace-nowrap">Expandir todos</button>
           </div>
-          <div id="energTimelineList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+          <div id="energTimelineList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
         </div>
       </section>
     </div>
@@ -573,7 +605,7 @@ index-v3.html
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
     let expandAllEnergMonths = false;
-    let charts = { macro: null, regional: null, parceiras: null, energMensal: null };
+    let charts = { macro: null, regional: null, parceiras: null, energMensal: null, energAcumulada: null };
 
     function showToast(msg, type = 'ok') {
       const toast = document.getElementById('toast');
@@ -803,6 +835,7 @@ index-v3.html
     function renderEnergizacoesTab() {
       const allItems = extractEnergizacoes(currentFilteredObras);
       const anoSel = document.getElementById('filterEnergAno');
+      const statusSel = document.getElementById('filterEnergStatus');
       const prevAno = anoSel.value;
       const anos = [...new Set(allItems.map(i => i.year).filter(Boolean))].sort((a, b) => a - b);
       anoSel.innerHTML = `<option value="">Todos os anos</option>` + anos.map(a => `<option value="${a}">${a}</option>`).join('');
@@ -810,7 +843,11 @@ index-v3.html
       else anoSel.value = '';
 
       const filtroAno = anoSel.value ? Number(anoSel.value) : null;
-      const items = filtroAno ? allItems.filter(i => i.year === filtroAno) : allItems;
+      const filtroStatus = statusSel ? statusSel.value : 'TODAS';
+
+      let items = filtroAno ? allItems.filter(i => i.year === filtroAno) : allItems;
+      if (filtroStatus === 'PREVISTAS') items = items.filter(i => !i.concluida);
+      if (filtroStatus === 'CONCLUIDAS') items = items.filter(i => i.concluida);
 
       const projCount = items.filter(i => i.origem === 'Projeção').length;
       const metaCount = items.filter(i => i.origem === 'Meta').length;
@@ -850,11 +887,11 @@ index-v3.html
         return a.key.localeCompare(b.key);
       });
 
-      // Gráfico empilhado por origem / concluída
       const isDark = document.documentElement.classList.contains('dark');
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
       const textColor = isDark ? '#cbd5e1' : '#475569';
 
+      // Gráfico 1: Barras Empilhadas por Mês
       if (charts.energMensal) charts.energMensal.destroy();
       charts.energMensal = new Chart(document.getElementById('chartEnergMensal'), {
         type: 'bar',
@@ -884,13 +921,58 @@ index-v3.html
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } },
+            tooltip: { mode: 'index', intersect: false }
+          },
           scales: {
             x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
             y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
           }
         }
       });
+
+      // Gráfico 2: Energizações Acumuladas (Linha com preenchimento)
+      let runningTotal = 0;
+      const validGroups = groups.filter(g => g.key !== 'SEM_DATA');
+      const cumData = validGroups.map(g => {
+        runningTotal += g.items.length;
+        return runningTotal;
+      });
+
+      if (charts.energAcumulada) charts.energAcumulada.destroy();
+      const canvasCum = document.getElementById('chartEnergAcumulada');
+      if (canvasCum) {
+        charts.energAcumulada = new Chart(canvasCum, {
+          type: 'line',
+          data: {
+            labels: validGroups.map(g => g.label),
+            datasets: [{
+              label: 'PEPs Acumulados',
+              data: cumData,
+              borderColor: '#0ea5e9',
+              backgroundColor: isDark ? 'rgba(14, 165, 233, 0.16)' : 'rgba(14, 165, 233, 0.12)',
+              borderWidth: 2.5,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#0ea5e9',
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
+            }
+          }
+        });
+      }
 
       // Lista cronológica de obras por mês
       const listEl = document.getElementById('energTimelineList');
@@ -938,6 +1020,7 @@ index-v3.html
     }
 
     document.getElementById('filterEnergAno').addEventListener('change', renderEnergizacoesTab);
+    document.getElementById('filterEnergStatus').addEventListener('change', renderEnergizacoesTab);
     document.getElementById('btnToggleShowAllEnerg').addEventListener('click', (e) => {
       expandAllEnergMonths = !expandAllEnergMonths;
       e.target.textContent = expandAllEnergMonths ? 'Recolher lista' : 'Expandir todos';
@@ -1322,4 +1405,4 @@ index-v3.html
   </script>
 </body>
 </html>
-Exibindo index-v3.html…
+Exibindo index-v4.html…
