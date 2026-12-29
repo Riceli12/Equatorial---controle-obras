@@ -379,16 +379,22 @@ index-v6.html
                   <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>Fim (Meta)
                 </p>
               </div>
+              <div id="energVolYearButtons" class="flex items-center gap-1 flex-wrap"></div>
             </div>
-            <div class="relative h-72">
+            <div class="relative h-80 sm:h-96">
               <canvas id="chartEnergMensal"></canvas>
             </div>
           </div>
 
           <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800">
-            <h3 class="text-xs sm:text-sm font-bold mb-1">Energizações Acumuladas</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Evolução acumulada de PEPs energizados/previstos ao longo dos meses</p>
-            <div class="relative h-52">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold">Energizações Acumuladas</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Evolução acumulada de PEPs energizados/previstos ao longo dos meses</p>
+              </div>
+              <div id="energCumYearButtons" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
+            <div class="relative h-72 sm:h-80">
               <canvas id="chartEnergAcumulada"></canvas>
             </div>
           </div>
@@ -554,6 +560,9 @@ index-v6.html
             if (!hasVisible || val <= 0 || topY === null) continue;
             ctx.fillText(String(val), chart.getDatasetMeta(0).data[i].x, Math.max(chartArea.top + 10, topY - 3));
           } else if (mode === 'pointValue') {
+            const step = Number(pluginOptions.step) || 1;
+            const isLast = i === labelCount - 1;
+            if (i % step !== 0 && !isLast) continue;
             const meta = chart.getDatasetMeta(0);
             if (!meta || meta.hidden || !meta.data[i]) continue;
             val = Number(datasets[0]?.data[i]);
@@ -636,10 +645,10 @@ index-v6.html
           tx.onerror = () => reject(tx.error);
         });
       } catch (e) {
-        try {
-          localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(serialized));
-        } catch (_) {}
       }
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(serialized));
+      } catch (_) {}
     }
 
     async function loadImportedSnapshot() {
@@ -793,6 +802,8 @@ index-v6.html
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
     let expandAllEnergMonths = false;
+    let energChartFromYear = null; // null = todos os anos; ex: 2025 -> mostra 2025, 2026, 2027, 2028...
+    let cumChartFromYear = null;   // null = todos os anos; ex: 2025 -> mostra 2025, 2026, 2027, 2028...
     let expandedEnergMonths = new Set();
     let charts = { macro: null, regional: null, parceiras: null, energMensal: null, energAcumulada: null };
 
@@ -832,9 +843,9 @@ index-v6.html
     });
 
     function populateFilters(preferredResp = null) {
-      const fill = (id, values, label, defaultVal = '') => {
+      const fill = (id, values, label, defaultVal = null) => {
         const el = document.getElementById(id);
-        const prev = defaultVal || el.value;
+        const prev = defaultVal !== null ? defaultVal : el.value;
         el.innerHTML = `<option value="">${label}</option>`;
         [...new Set(values)].filter(Boolean).sort().forEach((v) => {
           const opt = document.createElement('option');
@@ -851,9 +862,9 @@ index-v6.html
       const defaultResp = preferredResp !== null ? preferredResp : (hasRiceli ? responsaveis.find(r => normKey(r).includes('RICELI')) : '');
 
       fill('filterResponsavel', responsaveis, 'Todos', defaultResp);
-      fill('filterTipoProjeto', allObras.map(o => o.tipoProjeto), 'Todos');
-      fill('filterParceira', allObras.map(o => o.parceira), 'Todas');
-      fill('filterStatusObra', allObras.map(o => o.statusObra), 'Todos');
+      fill('filterTipoProjeto', allObras.map(o => o.tipoProjeto), 'Todos', null);
+      fill('filterParceira', allObras.map(o => o.parceira), 'Todas', null);
+      fill('filterStatusObra', allObras.map(o => o.statusObra), 'Todos', null);
     }
 
     function getFilteredTasks(obras, macroFilter) {
@@ -1086,28 +1097,54 @@ index-v6.html
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
       const textColor = isDark ? '#cbd5e1' : '#475569';
 
+      const validGroups = groups.filter(g => g.key !== 'SEM_DATA');
+      const availableYears = [...new Set(validGroups.map(g => Number(g.key.split('-')[0])).filter(Boolean))].sort((a, b) => a - b);
+
+      const renderYearButtons = (containerId, activeFromYear, onSelectCode) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const btnBase = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition border';
+        const activeCls = 'bg-sky-600 text-white border-sky-600 shadow-sm';
+        const inactiveCls = 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+
+        let html = `<button type="button" onclick="${onSelectCode}(null)" class="${btnBase} ${activeFromYear === null ? activeCls : inactiveCls}">Todos</button>`;
+        availableYears.forEach(y => {
+          const shortY = String(y).slice(-2);
+          const isAct = activeFromYear === y;
+          html += `<button type="button" onclick="${onSelectCode}(${y})" title="Mostrar de ${y} em diante" class="${btnBase} ${isAct ? activeCls : inactiveCls}">${shortY}+</button>`;
+        });
+        el.innerHTML = html;
+      };
+
+      renderYearButtons('energVolYearButtons', energChartFromYear, 'setEnergVolFromYear');
+      renderYearButtons('energCumYearButtons', cumChartFromYear, 'setEnergCumFromYear');
+
+      const volGroups = energChartFromYear
+        ? groups.filter(g => g.key !== 'SEM_DATA' && Number(g.key.split('-')[0]) >= energChartFromYear)
+        : groups;
+
       // Gráfico 1: Barras Empilhadas por Mês
       if (charts.energMensal) charts.energMensal.destroy();
       charts.energMensal = new Chart(document.getElementById('chartEnergMensal'), {
         type: 'bar',
         data: {
-          labels: groups.map(g => g.label),
+          labels: volGroups.map(g => g.label),
           datasets: [
             {
               label: 'Concluída',
-              data: groups.map(g => g.items.filter(i => i.concluida).length),
+              data: volGroups.map(g => g.items.filter(i => i.concluida).length),
               backgroundColor: '#10b981',
               borderRadius: 4
             },
             {
               label: 'Término (Projeção)',
-              data: groups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Projeção').length),
+              data: volGroups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Projeção').length),
               backgroundColor: '#0ea5e9',
               borderRadius: 4
             },
             {
               label: 'Fim (Meta)',
-              data: groups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Meta').length),
+              data: volGroups.map(g => g.items.filter(i => !i.concluida && i.origem === 'Meta').length),
               backgroundColor: '#f59e0b',
               borderRadius: 4
             }
@@ -1116,26 +1153,39 @@ index-v6.html
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 18 } },
+          layout: { padding: { top: 20 } },
           plugins: {
             legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } },
             tooltip: { mode: 'index', intersect: false },
             barTotalsPlugin: { enabled: true, mode: 'stackTotal' }
           },
           scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+            x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxRotation: 45, minRotation: 0 } },
             y: { stacked: true, grace: '12%', grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
           }
         }
       });
 
       // Gráfico 2: Energizações Acumuladas (Linha com preenchimento)
+      const cumGroups = cumChartFromYear
+        ? validGroups.filter(g => Number(g.key.split('-')[0]) >= cumChartFromYear)
+        : validGroups;
+
+      // Calcula acumulado base anterior caso o usuário filtre a partir de um ano específico
       let runningTotal = 0;
-      const validGroups = groups.filter(g => g.key !== 'SEM_DATA');
-      const cumData = validGroups.map(g => {
+      if (cumChartFromYear) {
+        validGroups.forEach(g => {
+          if (Number(g.key.split('-')[0]) < cumChartFromYear) {
+            runningTotal += g.items.length;
+          }
+        });
+      }
+      const cumData = cumGroups.map(g => {
         runningTotal += g.items.length;
         return runningTotal;
       });
+
+      const labelStep = cumGroups.length > 28 ? 3 : (cumGroups.length > 16 ? 2 : 1);
 
       if (charts.energAcumulada) charts.energAcumulada.destroy();
       const canvasCum = document.getElementById('chartEnergAcumulada');
@@ -1143,14 +1193,14 @@ index-v6.html
         charts.energAcumulada = new Chart(canvasCum, {
           type: 'line',
           data: {
-            labels: validGroups.map(g => g.label),
+            labels: cumGroups.map(g => g.label),
             datasets: [{
               label: 'PEPs Acumulados',
               data: cumData,
               borderColor: '#0ea5e9',
               backgroundColor: isDark ? 'rgba(14, 165, 233, 0.16)' : 'rgba(14, 165, 233, 0.12)',
               borderWidth: 2.5,
-              pointRadius: 3.5,
+              pointRadius: cumGroups.length > 36 ? 2 : 3.5,
               pointBackgroundColor: '#0ea5e9',
               fill: true,
               tension: 0.25
@@ -1159,14 +1209,14 @@ index-v6.html
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { top: 18 } },
+            layout: { padding: { top: 20 } },
             plugins: {
               legend: { display: false },
               tooltip: { mode: 'index', intersect: false },
-              barTotalsPlugin: { enabled: true, mode: 'pointValue' }
+              barTotalsPlugin: { enabled: true, mode: 'pointValue', step: labelStep }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxRotation: 45, minRotation: 0 } },
               y: { beginAtZero: true, grace: '14%', grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } }
             }
           }
@@ -1248,7 +1298,20 @@ index-v6.html
       }).join('');
     }
 
-    document.getElementById('filterEnergAno').addEventListener('change', renderEnergizacoesTab);
+    window.setEnergVolFromYear = function(year) {
+      energChartFromYear = year;
+      renderEnergizacoesTab();
+    };
+    window.setEnergCumFromYear = function(year) {
+      cumChartFromYear = year;
+      renderEnergizacoesTab();
+    };
+    document.getElementById('filterEnergAno').addEventListener('change', (e) => {
+      const y = e.target.value ? Number(e.target.value) : null;
+      energChartFromYear = y;
+      cumChartFromYear = y;
+      renderEnergizacoesTab();
+    });
     document.getElementById('filterEnergStatus').addEventListener('change', renderEnergizacoesTab);
     window.toggleEnergMonth = function(monthKey) {
       if (expandedEnergMonths.has(monthKey)) {
@@ -1682,7 +1745,8 @@ index-v6.html
       const prefs = loadFilterPrefs();
       if (saved && Array.isArray(saved.obras) && saved.obras.length) {
         allObras = saved.obras;
-        populateFilters(prefs ? prefs.responsavel : null);
+        const prefResp = (prefs && Object.prototype.hasOwnProperty.call(prefs, 'responsavel')) ? prefs.responsavel : null;
+        populateFilters(prefResp);
         if (prefs) {
           document.getElementById('filterSearch').value = prefs.search || '';
           if (prefs.tipoProjeto && [...document.getElementById('filterTipoProjeto').options].some(o => o.value === prefs.tipoProjeto)) document.getElementById('filterTipoProjeto').value = prefs.tipoProjeto;
@@ -1702,8 +1766,6 @@ index-v6.html
       applyFilters();
     }
     bootApp();
-    populateFilters();
-    applyFilters();
   </script>
 </body>
 </html>
