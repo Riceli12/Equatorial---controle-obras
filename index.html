@@ -1,3 +1,5 @@
+index.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR" class="light">
 <head>
@@ -34,13 +36,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- SheetJS (xlsx) para leitura das 2 planilhas no navegador -->
+  <!-- SheetJS (xlsx) para leitura da planilha BI Cronogramas no navegador -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
     .card-shadow { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04); }
     .dark .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
-    /* Barra de rolagem discreta */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
@@ -48,7 +49,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
-  <!-- Toast / Notificação flutuante (substitui alert) -->
+  <!-- Toast / Notificação flutuante -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5">
     <span id="toastIcon">✓</span>
     <span id="toastMsg">Operação concluída.</span>
@@ -59,14 +60,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
-          <!-- Ícone SVG Subestação / Energia -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Controle de Obras — Riceli Eugenio (RP)</h1>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Macro Etapas: Execução • Comissionamento • Energização</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Base: BI Cronogramas • Execução • Comissionamento • Energização</p>
         </div>
       </div>
 
@@ -75,10 +75,10 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          + Importar / Atualizar Planilhas (.xlsx)
+          + Importar BI Cronogramas (.xlsx)
         </button>
 
-        <button id="btnExportCSV" title="Exportar dados filtrados para CSV" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">
+        <button id="btnExportCSV" title="Exportar obras agrupadas filtradas para CSV" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
           </svg>
@@ -99,19 +99,19 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
-    <!-- Banner discreto de fonte de dados + Navegação por Abas -->
+    <!-- Navegação por Abas + Indicador de Fonte -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 w-fit">
         <button data-tab="visao-geral" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">
           Visão Geral & PEPs
         </button>
         <button data-tab="parceiras" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-          Parceiras (Ranking de Atrasos)
+          Responsáveis / Recursos (Atrasos)
         </button>
       </div>
       <div id="dataSourceBadge" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>Base demonstrativa fiel ao recorte de 29/12/2026 (90 obras / 374 tarefas)</span>
+        <span>Base demonstrativa agrupada via BI Cronogramas (90 obras / 374 tarefas)</span>
       </div>
     </div>
 
@@ -123,25 +123,25 @@
           <input id="filterSearch" type="text" placeholder="Ex.: GO-247 ou Rio Verde" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Regional</label>
-          <select id="filterRegional" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="">Todas</option>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Responsável Técnico</label>
+          <select id="filterResponsavel" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todos</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Parceira Atual</label>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Tipo / PI</label>
+          <select id="filterTipoProjeto" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Recurso / Parceira</label>
           <select id="filterParceira" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="">Todas</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">RO</label>
-          <select id="filterRO" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="">Todos</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Status Obra</label>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Status Consolidado</label>
           <select id="filterStatusObra" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="">Todos</option>
           </select>
@@ -156,24 +156,23 @@
           </select>
         </div>
       </div>
-      <div class="mt-2.5 flex justify-end">
-        <button id="btnClearFilters" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">Limpar filtros</button>
+      <div class="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <span id="orphansInfo" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+        <button id="btnClearFilters" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">Limpar filtros (mostrar todos)</button>
       </div>
     </section>
 
     <!-- Faixa de KPIs -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <!-- KPI 1: Obras na Carteira -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Obras na Carteira</p>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Obras Agrupadas</p>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiObrasTotal" class="text-3xl font-extrabold tracking-tight">90</span>
-          <span class="text-xs text-slate-500 dark:text-slate-400">total</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">PEPs</span>
         </div>
         <p id="kpiObrasSub" class="mt-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">47 ativas • 43 energizadas</p>
       </div>
 
-      <!-- KPI 2: Execução -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Execução</p>
         <div class="mt-2 flex items-baseline gap-2">
@@ -183,10 +182,9 @@
         <div class="mt-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
           <div id="kpiExecBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 55%"></div>
         </div>
-        <p id="kpiExecSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Mobilização / Serviços Civis • 55% concl.</p>
+        <p id="kpiExecSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Mobilização / Civis • 55% concl.</p>
       </div>
 
-      <!-- KPI 3: Comissionamento -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Comissionamento</p>
         <div class="mt-2 flex items-baseline gap-2">
@@ -199,7 +197,6 @@
         <p id="kpiComisSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Eletromecânico • 47% concl.</p>
       </div>
 
-      <!-- KPI 4: Energização -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 card-shadow">
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Energização</p>
         <div class="mt-2 flex items-baseline gap-2">
@@ -212,7 +209,6 @@
         <p id="kpiEnergSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">SE / Bay • 22% concl.</p>
       </div>
 
-      <!-- KPI 5: Atrasadas / Críticas -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900/60 p-4 card-shadow">
         <p class="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wide">Atrasadas / Críticas</p>
         <div class="mt-2 flex items-baseline gap-2">
@@ -227,7 +223,6 @@
 
     <!-- ABA 1: VISÃO GERAL & PEPs -->
     <div id="tab-visao-geral" class="space-y-5">
-      <!-- Área de Gráficos -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
           <div class="flex items-center justify-between mb-3">
@@ -244,8 +239,8 @@
         <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm sm:text-base font-bold">Obras por Regional</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição da carteira filtrada</p>
+              <h2 class="text-sm sm:text-base font-bold">Obras por Tipo de Projeto</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição agrupada por PEP no BI Cronogramas</p>
             </div>
           </div>
           <div class="relative h-64">
@@ -254,12 +249,11 @@
         </div>
       </section>
 
-      <!-- Tabela Interativa de Acompanhamento de PEPs -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 card-shadow overflow-hidden">
         <div class="px-4 sm:px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-bold">Acompanhamento de PEPs</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Clique em "Detalhes" para ver as tarefas de campo e registrar anotações rápidas.</p>
+            <h2 class="text-sm sm:text-base font-bold">Acompanhamento de PEPs (Agrupado)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Consolidado de Execução, Comissionamento e Energização por obra. Clique em "Detalhes".</p>
           </div>
           <span id="tableCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
             0 obras exibidas
@@ -267,32 +261,31 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[760px]">
+          <table class="w-full text-left border-collapse min-w-[880px]">
             <thead>
               <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <th class="px-4 py-3">PEP</th>
-                <th class="px-4 py-3">Subestação / Descrição</th>
-                <th class="px-4 py-3">Regional</th>
-                <th class="px-4 py-3">Parceira Atual</th>
+                <th class="px-4 py-3">Instalação / Projeto</th>
+                <th class="px-4 py-3">Tipo</th>
                 <th class="px-4 py-3">Execução</th>
                 <th class="px-4 py-3">Comissionamento</th>
-                <th class="px-4 py-3">Status Obra</th>
+                <th class="px-4 py-3">Energização</th>
+                <th class="px-4 py-3">Próx. Marco</th>
+                <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody id="tbodyPeps" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              <!-- Preenchido via JS -->
-            </tbody>
+            <tbody id="tbodyPeps" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
           </table>
         </div>
       </section>
     </div>
 
-    <!-- ABA 2: PARCEIRAS (RANKING DE ATRASOS) -->
+    <!-- ABA 2: RESPONSÁVEIS / RECURSOS -->
     <div id="tab-parceiras" class="hidden space-y-5">
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 card-shadow">
-          <h2 class="text-sm sm:text-base font-bold mb-1">Atrasos por Parceira</h2>
+          <h2 class="text-sm sm:text-base font-bold mb-1">Atrasos por Recurso / Parceira</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Tarefas em atraso no recorte atual</p>
           <div class="relative h-72">
             <canvas id="chartParceiras"></canvas>
@@ -300,14 +293,14 @@
         </div>
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 card-shadow overflow-hidden">
           <div class="px-4 sm:px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
-            <h2 class="text-sm sm:text-base font-bold">Ranking de Parceiras</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Consolidado de tarefas atrasadas, concluídas e total de obras sob sua gestão.</p>
+            <h2 class="text-sm sm:text-base font-bold">Ranking por Recurso / Parceira</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Consolidado de tarefas atrasadas, concluídas e obras vinculadas.</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th class="px-4 py-3">Parceira</th>
+                  <th class="px-4 py-3">Recurso / Parceira</th>
                   <th class="px-4 py-3 text-center">Obras</th>
                   <th class="px-4 py-3 text-center">Concluídas</th>
                   <th class="px-4 py-3 text-center">Atrasadas</th>
@@ -323,34 +316,30 @@
 
   </main>
 
-  <!-- Modal: Importar / Atualizar Planilhas (.xlsx) -->
+  <!-- Modal: Importar BI Cronogramas (.xlsx) -->
   <div id="modalImport" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Importar / Atualizar Planilhas (.xlsx)</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Processamento 100% local no navegador via SheetJS.</p>
+          <h3 class="text-base font-bold">Importar BI Cronogramas (.xlsx)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Base única: agrupa automaticamente por PEP nas 3 macro etapas.</p>
         </div>
         <button id="btnCloseImport" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-semibold mb-1.5">1. Portfólio de Obras (aba <code>Base</code> — filtra RP = Riceli Eugenio)</label>
-          <input id="filePortfolio" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-sky-50 file:text-sky-700 dark:file:bg-sky-900/40 dark:file:text-sky-300 file:font-semibold hover:file:bg-sky-100 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1.5">2. BI Cronogramas (cabeçalho na linha 3 — filtra Execução, Comissionamento, Energização)</label>
+          <label class="block text-xs font-semibold mb-1.5">Planilha BI Cronogramas (<code>Sheet1</code> — cabeçalho automático a partir da linha 3)</label>
           <input id="fileCronograma" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300 file:font-semibold hover:file:bg-emerald-100 border border-slate-200 dark:border-slate-700 rounded-xl p-1.5" />
         </div>
         <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-          <p class="font-semibold">Dica para o Supabase:</p>
-          <p>As notas de campo já ficam salvas no <code>localStorage</code>. Quando quiser sincronizar na nuvem, basta substituir as funções marcadas com <code>// [SUPABASE]</code> no código.</p>
+          <p class="font-semibold">Como o agrupamento funciona:</p>
+          <p>Filtra <code>MACRO ETAPA</code> em <strong>Execução</strong> (mobilização, serviços civis), <strong>Comissionamento</strong> (eletromecânico) e <strong>Energização</strong>, calcula avanço ponderado por <code>PESO FÍSICO</code> (quando houver) e consolida por <code>PEP</code>.</p>
         </div>
         <div id="importStatus" class="hidden text-xs font-medium text-sky-600 dark:text-sky-400"></div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
         <button id="btnCancelImport" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">Cancelar</button>
-        <button id="btnProcessImport" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Processar Planilhas</button>
+        <button id="btnProcessImport" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Processar Cronograma</button>
       </div>
     </div>
   </div>
@@ -362,13 +351,12 @@
       <div>
         <span id="drawerPep" class="text-xs font-bold text-sky-600 dark:text-sky-400 tracking-wide">PEP</span>
         <h3 id="drawerTitulo" class="text-base font-bold leading-snug mt-0.5">Subestação</h3>
-        <p id="drawerMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Regional • Parceira • RO</p>
+        <p id="drawerMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tipo • Responsável • Atrasos</p>
       </div>
       <button id="btnCloseDrawer" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-5">
-      <!-- Anotação rápida de campo -->
       <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-700">
         <label class="block text-xs font-bold mb-1.5">Anotação rápida de campo</label>
         <textarea id="drawerNote" rows="3" placeholder="Ex.: Janela de desligamento solicitada, pendência de comissionamento ou bloqueio civil..." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
@@ -378,7 +366,6 @@
         </div>
       </div>
 
-      <!-- Lista de tarefas do escopo -->
       <div>
         <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2.5">Tarefas no Escopo</h4>
         <div id="drawerTasks" class="space-y-2.5"></div>
@@ -387,85 +374,64 @@
   </aside>
 
   <script>
-    // =========================================================================
-    // [SUPABASE] Estrutura pronta para futura integração na nuvem:
-    // const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-    // const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON';
-    // Basta trocar as leituras/gravações de localStorage por supabase.from(...)
-    // =========================================================================
+    // [SUPABASE] Estrutura pronta para futura integração na nuvem.
+    const NOTES_STORAGE_KEY = 'eqt_obras_notas_campo_v2';
+    const DEFAULT_RESPONSAVEL = 'RICELI EUGENIO RIBEIRO';
 
-    const NOTES_STORAGE_KEY = 'eqt_obras_notas_campo_v1';
-
-    // Dados iniciais de demonstração fiéis aos números apurados no diagnóstico:
-    // 90 obras (47 ativas, 43 energizadas) e 374 tarefas (187 Exec, 124 Comis, 63 Energ)
-    // Status totais: 174 Concluídas, 11 Adiantadas/No Prazo, 112 Não Iniciadas, 77 Atrasadas
     const REGIONAL_BASE = [
-      { nome: 'Montes Belos', qtd: 20 },
-      { nome: 'Rio Verde', qtd: 15 },
-      { nome: 'Luziânia', qtd: 13 },
-      { nome: 'Metropolitana', qtd: 8 },
-      { nome: 'Uruaçu', qtd: 7 },
-      { nome: 'Iporá', qtd: 6 },
-      { nome: 'Anápolis', qtd: 6 },
-      { nome: 'Formosa', qtd: 6 },
-      { nome: 'Goiânia', qtd: 5 },
-      { nome: 'Morrinhos', qtd: 4 }
+      { nome: 'AMPLIAÇÃO DE SUBESTAÇÃO', qtd: 20 },
+      { nome: 'AMPLIAÇÃO DE POTÊNCIA', qtd: 15 },
+      { nome: 'NOVA SE', qtd: 13 },
+      { nome: 'RENOVAÇÃO SE', qtd: 8 },
+      { nome: 'AMPLIAÇÃO DE SUBESTAÇÃO', qtd: 7 },
+      { nome: 'AMPLIAÇÃO DE POTÊNCIA', qtd: 6 },
+      { nome: 'NOVA SE', qtd: 6 },
+      { nome: 'RENOVAÇÃO SE', qtd: 6 },
+      { nome: 'AMPLIAÇÃO DE POTÊNCIA', qtd: 5 },
+      { nome: 'RENOVAÇÃO SE', qtd: 4 }
     ];
 
     const PARCEIRAS_BASE = ['Energy System', 'Trafo-KV', 'TechMinas', 'Porto Engenharia', 'Aliança SE', 'Centro-Oeste Elétrica'];
-    const ROS_BASE = ['Carlos Mendes', 'Fernanda Rocha', 'Paulo Sérgio', 'Juliana Dias'];
     const SUBESTACOES_BASE = [
-      'SE Rio Verde (Ampl. Potência)', 'SE Goiás (Ampliação)', 'SE Campinas (Novo Bay)',
-      'SE Lajes (Adequações)', 'SE Montes Belos (Reforma)', 'SE Luziânia (Ampl. SE)',
-      'SE Uruaçu (Novo Trafo)', 'SE Anápolis Distrito (Bay)', 'SE Formosa Norte',
-      'SE Morrinhos (Adequação)', 'SE Iporá (Capacitor)', 'SE Aparecida Sul'
+      'SE RIO VERDE', 'SE GOIÁS', 'SE CAMPINAS', 'SE LAJES', 'SE MONTES BELOS',
+      'SE LUZIÂNIA', 'SE URUAÇU', 'SE ANÁPOLIS DAIA', 'SE FORMOSA', 'SE MORRINHOS',
+      'SE IPORÁ', 'SE APARECIDA'
     ];
 
     function buildInitialDataset() {
       const obras = [];
       let idx = 0;
 
-      // Gera exatamente 90 obras respeitando a distribuição por regional
       REGIONAL_BASE.forEach((reg) => {
         for (let i = 0; i < reg.qtd; i++) {
           idx++;
-          const isEnergizada = idx > 47; // 47 ativas, 43 energizadas
-          let statusObra = 'Energizada';
-          if (!isEnergizada) {
-            if (idx <= 21) statusObra = 'Em obras';
-            else if (idx <= 40) statusObra = 'Não iniciada';
-            else if (idx <= 42) statusObra = 'Em mobilização';
-            else if (idx <= 44) statusObra = 'AEO enviada';
-            else if (idx <= 46) statusObra = 'Pendente AEO';
-            else statusObra = 'Concluída';
-          }
-
+          const isEnergizada = idx > 47;
           const num = String(2420000 + idx * 137).padStart(7, '0');
           const sufixo = idx % 3 === 0 ? 'BAY0.A' : (idx % 2 === 0 ? 'CAS0.B' : 'AMP0.B');
           const pep = `GO-${num}${sufixo}`;
           const parceira = PARCEIRAS_BASE[idx % PARCEIRAS_BASE.length];
-          const ro = ROS_BASE[idx % ROS_BASE.length];
-          const sub = `${SUBESTACOES_BASE[idx % SUBESTACOES_BASE.length]}`;
+          const instalacao = SUBESTACOES_BASE[idx % SUBESTACOES_BASE.length];
 
           obras.push({
             pep,
-            descricao: sub,
-            regional: reg.nome,
+            descricao: `${reg.nome} - ${instalacao}`,
+            instalacao,
+            tipoProjeto: reg.nome,
+            responsavel: DEFAULT_RESPONSAVEL,
             parceira,
-            ro,
-            statusObra,
+            statusObra: isEnergizada ? 'Energizada' : (idx <= 21 ? 'Em obras' : 'Em andamento'),
+            proximoMarco: isEnergizada ? 'Concluído' : '20/02/2027',
+            atrasosCount: 0,
+            comentariosProj: [],
             tarefas: []
           });
         }
       });
 
-      // Distribui exatamente 374 tarefas:
-      // Execução: 187 | Comissionamento: 124 | Energização: 63
-      // Totais de status: Concluída: 174, Adiantada: 11, Não iniciada: 112, Atrasada: 77
       const macroPlan = [
-        { macro: 'Execução', Concluída: 102, Adiantada: 8, 'Não iniciada': 45, Atrasada: 32, names: ['Mobilização de Canteiro', 'Serviços Civis / Fundações', 'Montagem Eletromecânica'] },
-        { macro: 'Comissionamento', Concluída: 58, Adiantada: 0, 'Não iniciada': 42, Atrasada: 24, names: ['Comissionamento Eletromecânico', 'Testes de Proteção e Controle', 'Checklist Pré-Operacional'] },
-        { macro: 'Energização', Concluída: 14, Adiantada: 3, 'Não iniciada': 25, Atrasada: 21, names: ['Aprovação AEO', 'Energização SE / Bay', 'Entrega em Operação'] }
+        { macro: 'Execução', Concluída: 102, Adiantada: 8, 'Não iniciada': 45, Atrasada: 32, names: ['Mobilização', 'Serviços Civis / Eletromecânicos', 'Serviços de Execução'] },
+        { macro: 'Comissionamento', Concluída: 58, Adiantada: 0, 'Não iniciada': 42, Atrasada: 24, names: ['Comissionamento Eletromecânico', 'Testes de Proteção', 'Checklist Operacional'] },
+        { macro: 'Energização', Concluída: 14, Adiantada: 3, 'Não iniciada': 25, Atrasada: 21, names: ['Energização SE', 'Liberação Operacional', 'Entrada em Carga'] }
       ];
 
       let taskCounter = 0;
@@ -473,11 +439,11 @@
         ['Concluída', 'Adiantada', 'Não iniciada', 'Atrasada'].forEach((status) => {
           const count = plan[status];
           for (let c = 0; c < count; c++) {
-            // Prioriza obras ativas para tarefas não concluídas / atrasadas
             const pool = status === 'Concluída' ? obras : obras.slice(0, 47);
             const targetObra = pool[(taskCounter * 3 + c) % pool.length];
             const nome = plan.names[c % plan.names.length];
             const realizado = status === 'Concluída' ? 100 : (status === 'Não iniciada' ? 0 : (status === 'Adiantada' ? 75 : 35));
+            const comentario = status === 'Atrasada' ? 'Aguardando liberação de equipe/janela em campo.' : '';
             targetObra.tarefas.push({
               id: `${targetObra.pep}-T${taskCounter + 1}`,
               macro: plan.macro,
@@ -485,9 +451,12 @@
               status,
               planejado: status === 'Não iniciada' ? 0 : 80,
               realizado,
+              peso: 1,
               fimMeta: status === 'Atrasada' ? '15/11/2026' : '20/02/2027',
-              comentario: status === 'Atrasada' ? 'Aguardando liberação de equipe/janela em campo.' : ''
+              comentario
             });
+            if (status === 'Atrasada') targetObra.atrasosCount++;
+            if (comentario) targetObra.comentariosProj.push(comentario);
             taskCounter++;
           }
         });
@@ -496,13 +465,11 @@
       return obras;
     }
 
-    // Estado da aplicação
     let allObras = buildInitialDataset();
     let currentFilteredObras = [...allObras];
     let currentDrawerPep = null;
     let charts = { macro: null, regional: null, parceiras: null };
 
-    // Utilitário de Toast
     function showToast(msg, type = 'ok') {
       const toast = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
@@ -512,7 +479,6 @@
       toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
-    // Tema Claro / Escuro
     function initTheme() {
       const saved = localStorage.getItem('eqt_obras_theme') || 'light';
       document.documentElement.classList.toggle('dark', saved === 'dark');
@@ -523,7 +489,6 @@
       renderCharts();
     });
 
-    // Abas
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
@@ -537,11 +502,10 @@
       });
     });
 
-    // Preencher selects de filtro
-    function populateFilters() {
-      const fill = (id, values, label) => {
+    function populateFilters(preferredResp = null) {
+      const fill = (id, values, label, defaultVal = '') => {
         const el = document.getElementById(id);
-        const prev = el.value;
+        const prev = defaultVal || el.value;
         el.innerHTML = `<option value="">${label}</option>`;
         [...new Set(values)].filter(Boolean).sort().forEach((v) => {
           const opt = document.createElement('option');
@@ -549,11 +513,17 @@
           opt.textContent = v;
           el.appendChild(opt);
         });
-        if ([...el.options].some(o => o.value === prev)) el.value = prev;
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+        else el.value = '';
       };
-      fill('filterRegional', allObras.map(o => o.regional), 'Todas');
+
+      const responsaveis = allObras.map(o => o.responsavel);
+      const hasRiceli = responsaveis.some(r => normKey(r).includes('RICELI'));
+      const defaultResp = preferredResp !== null ? preferredResp : (hasRiceli ? responsaveis.find(r => normKey(r).includes('RICELI')) : '');
+
+      fill('filterResponsavel', responsaveis, 'Todos', defaultResp);
+      fill('filterTipoProjeto', allObras.map(o => o.tipoProjeto), 'Todos');
       fill('filterParceira', allObras.map(o => o.parceira), 'Todas');
-      fill('filterRO', allObras.map(o => o.ro), 'Todos');
       fill('filterStatusObra', allObras.map(o => o.statusObra), 'Todos');
     }
 
@@ -569,24 +539,25 @@
 
     function calcMacroPct(obra, macro) {
       const list = obra.tarefas.filter(t => t.macro === macro);
-      if (!list.length) return obra.statusObra === 'Energizada' ? 100 : null;
-      const avg = list.reduce((acc, t) => acc + (Number(t.realizado) || 0), 0) / list.length;
-      return Math.round(avg);
+      if (!list.length) return null;
+      const weightedSum = list.reduce((acc, t) => acc + (Number(t.realizado) || 0) * (Number(t.peso) > 0 ? Number(t.peso) : 1), 0);
+      const totalWeight = list.reduce((acc, t) => acc + (Number(t.peso) > 0 ? Number(t.peso) : 1), 0);
+      return totalWeight ? Math.round(weightedSum / totalWeight) : 0;
     }
 
     function applyFilters() {
       const search = document.getElementById('filterSearch').value.trim().toLowerCase();
-      const regional = document.getElementById('filterRegional').value;
+      const resp = document.getElementById('filterResponsavel').value;
+      const tipo = document.getElementById('filterTipoProjeto').value;
       const parceira = document.getElementById('filterParceira').value;
-      const ro = document.getElementById('filterRO').value;
       const statusObra = document.getElementById('filterStatusObra').value;
       const macro = document.getElementById('filterMacro').value;
 
       currentFilteredObras = allObras.filter(o => {
-        if (search && !(`${o.pep} ${o.descricao}`.toLowerCase().includes(search))) return false;
-        if (regional && o.regional !== regional) return false;
+        if (search && !(`${o.pep} ${o.descricao} ${o.instalacao}`.toLowerCase().includes(search))) return false;
+        if (resp && o.responsavel !== resp) return false;
+        if (tipo && o.tipoProjeto !== tipo) return false;
         if (parceira && o.parceira !== parceira) return false;
-        if (ro && o.ro !== ro) return false;
         if (statusObra && o.statusObra !== statusObra) return false;
         if (macro && !o.tarefas.some(t => t.macro === macro)) return false;
         return true;
@@ -600,14 +571,14 @@
     }
 
     function renderKPIs(obras, tasks) {
-      const energizadas = obras.filter(o => o.statusObra.toLowerCase().includes('energiz')).length;
+      const energizadas = obras.filter(o => o.statusObra.toLowerCase().includes('energiz') || o.statusObra.toLowerCase().includes('conclu')).length;
       const ativas = obras.length - energizadas;
       document.getElementById('kpiObrasTotal').textContent = obras.length;
-      document.getElementById('kpiObrasSub').textContent = `${ativas} ativas • ${energizadas} energizadas`;
+      document.getElementById('kpiObrasSub').textContent = `${ativas} ativas • ${energizadas} concluídas/energizadas`;
 
       const updateMacroKpi = (macro, totalId, barId, subId, desc) => {
         const mt = tasks.filter(t => t.macro === macro);
-        const concl = mt.filter(t => t.status === 'Concluída').length;
+        const concl = mt.filter(t => normKey(t.status).includes('CONCLU')).length;
         const pct = mt.length ? Math.round((concl / mt.length) * 100) : 0;
         document.getElementById(totalId).textContent = mt.length;
         document.getElementById(barId).style.width = `${pct}%`;
@@ -618,22 +589,22 @@
       updateMacroKpi('Comissionamento', 'kpiComisTotal', 'kpiComisBar', 'kpiComisSub', 'Eletromecânico');
       updateMacroKpi('Energização', 'kpiEnergTotal', 'kpiEnergBar', 'kpiEnergSub', 'SE / Bay');
 
-      const atrasadas = tasks.filter(t => t.status === 'Atrasada').length;
+      const atrasadas = tasks.filter(t => normKey(t.status).includes('ATRAS')).length;
       document.getElementById('kpiAtrasadas').textContent = atrasadas;
     }
 
     function statusBadge(status) {
-      const s = (status || '').toLowerCase();
-      if (s.includes('energiz') || s.includes('conclu')) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-      if (s.includes('obras') || s.includes('mobil')) return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800';
-      if (s.includes('aeo')) return 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      const s = normKey(status);
+      if (s.includes('ENERGIZ') || s.includes('CONCLU')) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      if (s.includes('ATRAS')) return 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      if (s.includes('ANDAMENTO') || s.includes('OBRAS')) return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800';
       return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
     }
 
     function progressCell(pct, colorClass) {
-      if (pct === null) return `<span class="text-xs text-slate-400">Sem tarefas</span>`;
+      if (pct === null) return `<span class="text-xs text-slate-400">—</span>`;
       return `
-        <div class="flex items-center gap-2 min-w-[100px]">
+        <div class="flex items-center gap-2 min-w-[88px]">
           <div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
             <div class="${colorClass} h-2 rounded-full" style="width:${pct}%"></div>
           </div>
@@ -646,29 +617,31 @@
       const tbody = document.getElementById('tbodyPeps');
       document.getElementById('tableCount').textContent = `${obras.length} obra(s) exibida(s)`;
       if (!obras.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-slate-400">Nenhuma obra encontrada com os filtros atuais.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-sm text-slate-400">Nenhuma obra encontrada com os filtros atuais.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = obras.map(o => {
         const execPct = calcMacroPct(o, 'Execução');
         const comisPct = calcMacroPct(o, 'Comissionamento');
-        const hasDelay = o.tarefas.some(t => t.status === 'Atrasada');
+        const energPct = calcMacroPct(o, 'Energização');
+        const hasDelay = o.atrasosCount > 0;
         return `
           <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
             <td class="px-4 py-3 font-mono text-xs font-bold whitespace-nowrap ${hasDelay ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'}">
-              ${o.pep} ${hasDelay ? '<span title="Possui tarefa atrasada">●</span>' : ''}
+              ${o.pep} ${hasDelay ? `<span title="${o.atrasosCount} tarefa(s) atrasada(s)">●</span>` : ''}
             </td>
             <td class="px-4 py-3 font-medium text-xs sm:text-sm">${o.descricao}</td>
-            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.regional}</td>
-            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.parceira}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.tipoProjeto}</td>
             <td class="px-4 py-3">${progressCell(execPct, 'bg-emerald-500')}</td>
             <td class="px-4 py-3">${progressCell(comisPct, 'bg-sky-500')}</td>
+            <td class="px-4 py-3">${progressCell(energPct, 'bg-indigo-500')}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${o.proximoMarco || '—'}</td>
             <td class="px-4 py-3 whitespace-nowrap">
               <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${statusBadge(o.statusObra)}">${o.statusObra}</span>
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
-              <button onclick="openDrawer('${o.pep}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 text-xs font-semibold transition">
+              <button onclick="openDrawer('${o.pep.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 text-xs font-semibold transition">
                 Detalhes
               </button>
             </td>
@@ -684,9 +657,8 @@
       const macroFilter = document.getElementById('filterMacro').value;
       const tasks = getFilteredTasks(currentFilteredObras, macroFilter);
 
-      // 1. Gráfico de Barras Horizontais Empilhadas (Macro Etapas)
       const macros = ['Execução', 'Comissionamento', 'Energização'];
-      const countBy = (status) => macros.map(m => tasks.filter(t => t.macro === m && t.status === status).length);
+      const countBy = (matcher) => macros.map(m => tasks.filter(t => t.macro === m && matcher(normKey(t.status))).length);
 
       if (charts.macro) charts.macro.destroy();
       charts.macro = new Chart(document.getElementById('chartMacro'), {
@@ -694,10 +666,10 @@
         data: {
           labels: macros,
           datasets: [
-            { label: 'Concluído', data: countBy('Concluída'), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: 'Adiantado / Prazo', data: countBy('Adiantada'), backgroundColor: '#0ea5e9', borderRadius: 4 },
-            { label: 'Não Iniciado', data: countBy('Não iniciada'), backgroundColor: isDark ? '#475569' : '#94a3b8', borderRadius: 4 },
-            { label: 'Atrasado', data: countBy('Atrasada'), backgroundColor: '#ef4444', borderRadius: 4 }
+            { label: 'Concluído', data: countBy(s => s.includes('CONCLU')), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Adiantado / Prazo', data: countBy(s => s.includes('ADIANT') || s.includes('PRAZO')), backgroundColor: '#0ea5e9', borderRadius: 4 },
+            { label: 'Não Iniciado', data: countBy(s => s.includes('NAO INICI')), backgroundColor: isDark ? '#475569' : '#94a3b8', borderRadius: 4 },
+            { label: 'Atrasado', data: countBy(s => s.includes('ATRAS')), backgroundColor: '#ef4444', borderRadius: 4 }
           ]
         },
         options: {
@@ -712,22 +684,16 @@
         }
       });
 
-      // 2. Gráfico de Colunas (Obras por Regional)
-      const regMap = {};
-      currentFilteredObras.forEach(o => { regMap[o.regional] = (regMap[o.regional] || 0) + 1; });
-      const regSorted = Object.entries(regMap).sort((a, b) => b[1] - a[1]);
+      const tipoMap = {};
+      currentFilteredObras.forEach(o => { tipoMap[o.tipoProjeto] = (tipoMap[o.tipoProjeto] || 0) + 1; });
+      const tipoSorted = Object.entries(tipoMap).sort((a, b) => b[1] - a[1]);
 
       if (charts.regional) charts.regional.destroy();
       charts.regional = new Chart(document.getElementById('chartRegional'), {
         type: 'bar',
         data: {
-          labels: regSorted.map(r => r[0]),
-          datasets: [{
-            label: 'Obras',
-            data: regSorted.map(r => r[1]),
-            backgroundColor: '#0ea5e9',
-            borderRadius: 6
-          }]
+          labels: tipoSorted.map(r => r[0]),
+          datasets: [{ label: 'Obras', data: tipoSorted.map(r => r[1]), backgroundColor: '#0ea5e9', borderRadius: 6 }]
         },
         options: {
           responsive: true,
@@ -744,18 +710,18 @@
     function renderParceirasTab() {
       const stats = {};
       currentFilteredObras.forEach(o => {
-        if (!stats[o.parceira]) stats[o.parceira] = { obras: 0, concluidas: 0, atrasadas: 0, total: 0 };
-        stats[o.parceira].obras++;
+        const key = o.parceira || 'Não informado';
+        if (!stats[key]) stats[key] = { obras: 0, concluidas: 0, atrasadas: 0, total: 0 };
+        stats[key].obras++;
         o.tarefas.forEach(t => {
-          stats[o.parceira].total++;
-          if (t.status === 'Concluída') stats[o.parceira].concluidas++;
-          if (t.status === 'Atrasada') stats[o.parceira].atrasadas++;
+          stats[key].total++;
+          if (normKey(t.status).includes('CONCLU')) stats[key].concluidas++;
+          if (normKey(t.status).includes('ATRAS')) stats[key].atrasadas++;
         });
       });
 
       const sorted = Object.entries(stats).sort((a, b) => b[1].atrasadas - a[1].atrasadas);
-      const tbody = document.getElementById('tbodyParceiras');
-      tbody.innerHTML = sorted.map(([nome, s]) => {
+      document.getElementById('tbodyParceiras').innerHTML = sorted.map(([nome, s]) => {
         const pct = s.total ? Math.round((s.atrasadas / s.total) * 100) : 0;
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -790,27 +756,28 @@
       });
     }
 
-    // Drawer de Detalhes do PEP & Notas
     function loadNotes() {
       try { return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}'); } catch { return {}; }
     }
+
     window.openDrawer = function(pep) {
       const obra = allObras.find(o => o.pep === pep);
       if (!obra) return;
       currentDrawerPep = pep;
       document.getElementById('drawerPep').textContent = obra.pep;
       document.getElementById('drawerTitulo').textContent = obra.descricao;
-      document.getElementById('drawerMeta').textContent = `${obra.regional} • ${obra.parceira} • RO: ${obra.ro}`;
+      document.getElementById('drawerMeta').textContent = `${obra.responsavel} • ${obra.atrasosCount} atraso(s)`;
       document.getElementById('drawerNote').value = loadNotes()[pep] || '';
 
       const tasksEl = document.getElementById('drawerTasks');
       if (!obra.tarefas.length) {
-        tasksEl.innerHTML = `<p class="text-xs text-slate-400">Nenhuma tarefa de Execução, Comissionamento ou Energização vinculada a este PEP.</p>`;
+        tasksEl.innerHTML = `<p class="text-xs text-slate-400">Nenhuma tarefa no escopo.</p>`;
       } else {
         tasksEl.innerHTML = obra.tarefas.map(t => {
-          const badge = t.status === 'Atrasada' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-            : t.status === 'Concluída' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-            : t.status === 'Adiantada' ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+          const st = normKey(t.status);
+          const badge = st.includes('ATRAS') ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+            : st.includes('CONCLU') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+            : st.includes('ADIANT') || st.includes('PRAZO') ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
           return `
             <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50">
@@ -844,48 +811,77 @@
 
     document.getElementById('btnSaveNote').addEventListener('click', () => {
       if (!currentDrawerPep) return;
-      // [SUPABASE] Substituir por upsert em tabela de notas_campo
       const notes = loadNotes();
       notes[currentDrawerPep] = document.getElementById('drawerNote').value.trim();
       localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
       showToast('Anotação de campo salva!');
     });
 
-    // Exportar CSV
     document.getElementById('btnExportCSV').addEventListener('click', () => {
-      const headers = ['PEP', 'Descricao', 'Regional', 'Parceira', 'RO', 'Status_Obra', 'Execucao_Pct', 'Comissionamento_Pct', 'Tarefas_Atrasadas'];
+      const headers = ['PEP', 'Instalacao_Projeto', 'Tipo_Projeto', 'Responsavel', 'Execucao_Pct', 'Comissionamento_Pct', 'Energizacao_Pct', 'Prox_Marco', 'Status_Consolidado', 'Tarefas_Atrasadas'];
       const rows = currentFilteredObras.map(o => [
         o.pep,
         `"${(o.descricao || '').replace(/"/g, '""')}"`,
-        o.regional,
-        o.parceira,
-        o.ro,
-        o.statusObra,
+        `"${(o.tipoProjeto || '').replace(/"/g, '""')}"`,
+        `"${(o.responsavel || '').replace(/"/g, '""')}"`,
         calcMacroPct(o, 'Execução') ?? '',
         calcMacroPct(o, 'Comissionamento') ?? '',
-        o.tarefas.filter(t => t.status === 'Atrasada').length
+        calcMacroPct(o, 'Energização') ?? '',
+        o.proximoMarco || '',
+        o.statusObra,
+        o.atrasosCount
       ].join(';'));
       const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'controle_obras_riceli.csv';
+      a.download = 'controle_obras_agrupado_bi.csv';
       a.click();
-      showToast('CSV exportado com sucesso!');
+      showToast('CSV agrupado exportado!');
     });
 
-    // Modal de Importação de Planilhas (.xlsx) via SheetJS
     const modalImport = document.getElementById('modalImport');
     const closeImport = () => { modalImport.classList.add('hidden'); modalImport.classList.remove('flex'); };
-    document.getElementById('btnOpenImport').addEventListener('click', () => {
-      modalImport.classList.remove('hidden');
-      modalImport.classList.add('flex');
-    });
+    document.getElementById('btnOpenImport').addEventListener('click', () => { modalImport.classList.remove('hidden'); modalImport.classList.add('flex'); });
     document.getElementById('btnCloseImport').addEventListener('click', closeImport);
     document.getElementById('btnCancelImport').addEventListener('click', closeImport);
 
     function normKey(k) {
       return String(k || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    }
+
+    function parseExcelDate(val) {
+      if (!val) return '';
+      if (typeof val === 'number' && val > 20000) {
+        const dt = new Date((val - 25569) * 86400 * 1000);
+        if (!isNaN(dt)) return dt.toLocaleDateString('pt-BR');
+      }
+      const dt = new Date(val);
+      return isNaN(dt) ? String(val).trim() : dt.toLocaleDateString('pt-BR');
+    }
+
+    function parsePct(val) {
+      if (typeof val === 'number') {
+        const n = val <= 1 ? val * 100 : val;
+        return Math.min(100, Math.max(0, Math.round(n)));
+      }
+      const clean = String(val || '0').replace('%', '').replace(',', '.').trim();
+      const num = parseFloat(clean);
+      if (isNaN(num)) return 0;
+      const n = num <= 1 && String(val).indexOf('%') === -1 ? num * 100 : num;
+      return Math.min(100, Math.max(0, Math.round(n)));
+    }
+
+    function detectHeaderRange(sheet) {
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      const limit = Math.min(matrix.length, 15);
+      for (let r = 0; r < limit; r++) {
+        const rowNorm = matrix[r].map(c => normKey(c));
+        if (rowNorm.includes('PEP') && rowNorm.some(c => c.includes('MACRO ETAPA') || c.includes('NOME TAREFA'))) {
+          return r;
+        }
+      }
+      return 2; // linha 3 por padrão
     }
 
     function readFileAsWorkbook(file) {
@@ -903,80 +899,104 @@
     }
 
     document.getElementById('btnProcessImport').addEventListener('click', async () => {
-      const fPort = document.getElementById('filePortfolio').files[0];
       const fCron = document.getElementById('fileCronograma').files[0];
       const statusEl = document.getElementById('importStatus');
-
-      if (!fPort) {
-        showToast('Selecione ao menos a planilha de Portfólio (.xlsx).', 'error');
+      if (!fCron) {
+        showToast('Selecione a planilha BI Cronogramas (.xlsx).', 'error');
         return;
       }
 
       try {
         statusEl.classList.remove('hidden');
-        statusEl.textContent = 'Lendo planilhas...';
+        statusEl.textContent = 'Detectando cabeçalho e agrupando por PEP...';
 
-        const wbPort = await readFileAsWorkbook(fPort);
-        const sheetName = wbPort.SheetNames.find(n => normKey(n) === 'BASE') || wbPort.SheetNames[0];
-        const rawPort = XLSX.utils.sheet_to_json(wbPort.Sheets[sheetName], { defval: '' });
+        const wbCron = await readFileAsWorkbook(fCron);
+        const sCron = wbCron.Sheets[wbCron.SheetNames[0]];
+        const headerRow = detectHeaderRange(sCron);
+        const rawCron = XLSX.utils.sheet_to_json(sCron, { range: headerRow, defval: '' });
 
         const obrasMap = new Map();
-        rawPort.forEach(row => {
+        let taskTotal = 0;
+        let semPep = 0;
+
+        rawCron.forEach((row, i) => {
           const r = {};
           Object.keys(row).forEach(k => r[normKey(k)] = row[k]);
-          const rp = String(r['RP'] || '');
-          if (rp && !normKey(rp).includes('RICELI')) return;
           const pep = String(r['PEP'] || '').trim().toUpperCase();
-          if (!pep) return;
-          obrasMap.set(pep, {
-            pep,
-            descricao: String(r['SUBESTACAO'] || r['DESCRICAO'] || r['OBRA'] || pep),
-            regional: String(r['REGIONAL'] || 'Não informada'),
-            parceira: String(r['PARCEIRA ATUAL'] || r['PARCEIRA'] || 'Não informada'),
-            ro: String(r['RO'] || 'Não informado'),
-            statusObra: String(r['STATUS OBRA'] || r['STATUS'] || 'Em acompanhamento'),
-            tarefas: []
+          if (!pep) { semPep++; return; }
+
+          const macroRaw = normKey(r['MACRO ETAPA'] || '');
+          const isExec = macroRaw.includes('EXECU');
+          const isComis = macroRaw.includes('COMISS');
+          const isEnerg = macroRaw.includes('ENERG');
+          if (!isExec && !isComis && !isEnerg) return;
+
+          const macroLabel = isExec ? 'Execução' : (isComis ? 'Comissionamento' : 'Energização');
+          const instalacao = String(r['INSTALACAO'] || r['NOME PROJETO'] || pep).trim();
+          const tipoProjeto = String(r['TIPO PROJETO'] || r['DESCRICAO PI'] || 'Não informado').trim();
+          const responsavel = String(r['RESPONSAVEL TECNICO'] || 'Não Atribuído').trim() || 'Não Atribuído';
+          const parceira = String(r['RECURSOS'] || responsavel).trim();
+          const realizado = parsePct(r['REALIZADO']);
+          const planejado = parsePct(r['PLANEJADO']);
+          const peso = Math.max(0.1, parseFloat(String(r['PESO FISICO'] || '1').replace(',', '.')) || 1);
+          const fimMeta = parseExcelDate(r['FIM (META)']);
+          const fimProj = parseExcelDate(r['TERMINO (PROJECAO)']);
+          const comentario = String(r['COMENTARIO (PROJECAO)'] || '').trim();
+          let status = String(r['STATUS'] || '').trim();
+          if (!status) status = realizado >= 100 ? 'Concluída' : (realizado > 0 ? 'Em andamento' : 'Não iniciada');
+
+          if (!obrasMap.has(pep)) {
+            obrasMap.set(pep, {
+              pep,
+              descricao: `${instalacao} — ${tipoProjeto}`,
+              instalacao,
+              tipoProjeto,
+              responsavel,
+              parceira,
+              statusObra: 'Em andamento',
+              proximoMarco: '',
+              atrasosCount: 0,
+              comentariosProj: [],
+              tarefas: []
+            });
+          }
+
+          const obra = obrasMap.get(pep);
+          if (obra.responsavel === 'Não Atribuído' && responsavel !== 'Não Atribuído') obra.responsavel = responsavel;
+          obra.tarefas.push({
+            id: `${pep}-${r['ID TAREFA'] || i}`,
+            macro: macroLabel,
+            nome: String(r['NOME TAREFA'] || macroLabel).trim(),
+            status,
+            planejado,
+            realizado,
+            peso,
+            fimMeta: fimProj || fimMeta,
+            comentario
           });
+          if (normKey(status).includes('ATRAS')) obra.atrasosCount++;
+          if (comentario && !obra.comentariosProj.includes(comentario)) obra.comentariosProj.push(comentario);
+          taskTotal++;
         });
 
-        let taskTotal = 0;
-        if (fCron) {
-          const wbCron = await readFileAsWorkbook(fCron);
-          const sCron = wbCron.Sheets[wbCron.SheetNames[0]];
-          // Cabeçalho na linha 3 (range: 2)
-          const rawCron = XLSX.utils.sheet_to_json(sCron, { range: 2, defval: '' });
-          const allowed = ['EXECUCAO', 'COMISSIONAMENTO', 'ENERGIZACAO'];
+        // Consolidar status e próximo marco por PEP
+        obrasMap.forEach(obra => {
+          const energTasks = obra.tarefas.filter(t => t.macro === 'Energização');
+          const allDone = obra.tarefas.length > 0 && obra.tarefas.every(t => normKey(t.status).includes('CONCLU'));
+          const energDone = energTasks.length > 0 && energTasks.every(t => normKey(t.status).includes('CONCLU'));
+          if (allDone || energDone) obra.statusObra = 'Energizada';
+          else if (obra.atrasosCount > 0) obra.statusObra = 'Com atraso';
+          else if (obra.tarefas.some(t => t.realizado > 0)) obra.statusObra = 'Em obras';
+          else obra.statusObra = 'Não iniciada';
 
-          rawCron.forEach((row, i) => {
-            const r = {};
-            Object.keys(row).forEach(k => r[normKey(k)] = row[k]);
-            const pep = String(r['PEP'] || '').trim().toUpperCase();
-            if (!obrasMap.has(pep)) return;
-            const macroNorm = normKey(r['MACRO ETAPA'] || r['MACRO'] || '');
-            if (!allowed.some(a => macroNorm.includes(a))) return;
-
-            const macroLabel = macroNorm.includes('EXEC') ? 'Execução' : (macroNorm.includes('COMIS') ? 'Comissionamento' : 'Energização');
-            const realRaw = String(r['REALIZADO'] || '0').replace('%', '').replace(',', '.');
-            const realizado = Math.min(100, Math.max(0, Math.round(parseFloat(realRaw) || 0)));
-            let status = String(r['STATUS'] || '').trim();
-            if (!status) status = realizado >= 100 ? 'Concluída' : (realizado > 0 ? 'Adiantada' : 'Não iniciada');
-
-            obrasMap.get(pep).tarefas.push({
-              id: `${pep}-X${i}`,
-              macro: macroLabel,
-              nome: String(r['TAREFA'] || r['NOME DA TAREFA'] || r['ATIVIDADE'] || macroLabel),
-              status,
-              planejado: parseFloat(String(r['PLANEJADO'] || '0').replace('%', '').replace(',', '.')) || 0,
-              realizado,
-              fimMeta: String(r['FIM (META)'] || r['TERMINO (META)'] || ''),
-              comentario: String(r['COMENTARIO (PROJECAO)'] || r['COMENTARIO'] || '')
-            });
-            taskTotal++;
-          });
-        }
+          const pendingDates = obra.tarefas
+            .filter(t => !normKey(t.status).includes('CONCLU') && t.fimMeta)
+            .map(t => t.fimMeta);
+          obra.proximoMarco = pendingDates[0] || (obra.statusObra === 'Energizada' ? 'Concluído' : '—');
+        });
 
         if (!obrasMap.size) {
-          showToast('Nenhum PEP encontrado para RP = Riceli Eugenio.', 'error');
+          showToast('Nenhuma obra agrupada encontrada no BI Cronogramas.', 'error');
           statusEl.classList.add('hidden');
           return;
         }
@@ -984,36 +1004,38 @@
         allObras = Array.from(obrasMap.values());
         populateFilters();
         applyFilters();
+
+        document.getElementById('orphansInfo').textContent = semPep > 0 ? `Linhas sem PEP ignoradas: ${semPep}` : '';
         document.getElementById('dataSourceBadge').innerHTML = `
           <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-          <span>Atualizado via Excel (${allObras.length} obras / ${taskTotal} tarefas)</span>
+          <span>Agrupado via BI Cronogramas (${allObras.length} PEPs / ${taskTotal} tarefas)</span>
         `;
         statusEl.classList.add('hidden');
         closeImport();
-        showToast(`Importado: ${allObras.length} obras e ${taskTotal} tarefas!`);
+        showToast(`Agrupado: ${allObras.length} PEPs e ${taskTotal} tarefas!`);
       } catch (err) {
         console.error(err);
-        statusEl.textContent = 'Erro ao ler as planilhas. Verifique se são arquivos .xlsx válidos.';
-        showToast('Erro ao processar as planilhas.', 'error');
+        statusEl.textContent = 'Erro ao ler o BI Cronogramas. Verifique se é um .xlsx válido.';
+        showToast('Erro ao processar o arquivo.', 'error');
       }
     });
 
-    // Eventos de filtro
-    ['filterSearch', 'filterRegional', 'filterParceira', 'filterRO', 'filterStatusObra', 'filterMacro'].forEach(id => {
+    ['filterSearch', 'filterResponsavel', 'filterTipoProjeto', 'filterParceira', 'filterStatusObra', 'filterMacro'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener(id === 'filterSearch' ? 'input' : 'change', applyFilters);
     });
+
     document.getElementById('btnClearFilters').addEventListener('click', () => {
-      ['filterSearch', 'filterRegional', 'filterParceira', 'filterRO', 'filterStatusObra', 'filterMacro'].forEach(id => {
+      ['filterSearch', 'filterResponsavel', 'filterTipoProjeto', 'filterParceira', 'filterStatusObra', 'filterMacro'].forEach(id => {
         document.getElementById(id).value = '';
       });
       applyFilters();
     });
 
-    // Inicialização
     initTheme();
     populateFilters();
     applyFilters();
   </script>
 </body>
 </html>
+Exibindo index.html…
